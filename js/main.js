@@ -56,8 +56,22 @@ if (localTime) {
    ------------------------------------------------------------ */
 let heroPlayed = false;
 
-function onAppReady() {
-  playHeroEntrance();
+function watchHero() {
+  if (!hasIO) {
+    playHeroEntrance();
+    return;
+  }
+  const hero = $('#hero');
+  if (!hero) {
+    playHeroEntrance();
+    return;
+  }
+  const io = new IntersectionObserver((entries) => {
+    if (!entries.some(entry => entry.isIntersecting)) return;
+    io.disconnect();
+    playHeroEntrance();
+  }, { threshold: .25 });
+  io.observe(hero);
 }
 
 /* ------------------------------------------------------------
@@ -181,7 +195,7 @@ function playHeroEntrance() {
 
 splitName();
 primeHero();
-onAppReady();
+watchHero();
 
 /* ------------------------------------------------------------
    scroll reveals
@@ -280,6 +294,22 @@ if ('IntersectionObserver' in window) {
     });
   }, { threshold: .2 });
   $$('.section-head').forEach(el => headIO.observe(el));
+}
+
+/* section headings decode from glyphs when they come into view */
+if (!prefersReduced && animeLib && scrambleText && hasIO) {
+  const decodeIO = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+      decodeIO.unobserve(entry.target);
+      animate(entry.target, {
+        innerHTML: scrambleText({ chars: '01<>{}[]=+*#%' }),
+        duration: 720,
+        ease: 'outExpo'
+      });
+    });
+  }, { threshold: .55 });
+  $$('.section-head h2').forEach(el => decodeIO.observe(el));
 }
 
 /* ------------------------------------------------------------

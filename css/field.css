@@ -37,10 +37,6 @@ html.palette-site{
   width:100%;
   height:100%;
 }
-#landingFieldHost{
-  position:absolute;
-  z-index:0;
-}
 .field-on .bg-ascii{display:none !important;}
 html.field-on{scrollbar-width:none;-ms-overflow-style:none;}
 html.field-on::-webkit-scrollbar{width:0;height:0;}
@@ -82,7 +78,7 @@ html.field-on::-webkit-scrollbar{width:0;height:0;}
   overflow:hidden;
 }
 .field-hud[hidden]{display:none;}
-html.landing-open .field-hud{display:none;}
+html.intro-visible .field-hud{display:none;}
 .fh-group{display:flex;align-items:center;gap:7px;min-width:0;}
 .fh-group + .fh-group{border-left:1px solid var(--field-dim);padding-left:14px;}
 .fh-acid{color:var(--field-accent);}
@@ -118,7 +114,7 @@ html.landing-open .field-hud{display:none;}
 }
 .field-decrypt.is-on{opacity:1;}
 .field-decrypt .fd-tag{color:var(--field-hot);}
-html.landing-open .field-decrypt{display:none;}
+html.intro-visible .field-decrypt{display:none;}
 
 /* ---------- debug panel ---------- */
 .field-panel{

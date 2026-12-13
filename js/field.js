@@ -48,11 +48,12 @@
   const FIELD_PRESETS_KIT = ['contour', 'topographic', 'cascade', 'interference', 'constellation', 'caustics'];
 
   const SECTIONS = [
-    { id: 'hero', label: 'INTRO', index: 0 },
-    { id: 'about', label: 'WHOAMI', index: 1 },
-    { id: 'projects', label: 'PROJECTS', index: 2 },
-    { id: 'stack', label: 'STACK', index: 3 },
-    { id: 'contact', label: 'CONTACT', index: 4 }
+    { id: 'asciiLanding', label: 'HELLO', index: 0 },
+    { id: 'hero', label: 'PORTFOLIO', index: 1 },
+    { id: 'about', label: 'WHOAMI', index: 2 },
+    { id: 'projects', label: 'PROJECTS', index: 3 },
+    { id: 'stack', label: 'STACK', index: 4 },
+    { id: 'contact', label: 'CONTACT', index: 5 }
   ];
 
   function palette() {
@@ -79,18 +80,12 @@
 
   applyPalette();
 
-  /* ---------- hosts ---------- */
+  /* ---------- host ---------- */
   const siteHost = document.createElement('div');
   siteHost.className = 'field-host';
   siteHost.id = 'siteFieldHost';
   siteHost.setAttribute('aria-hidden', 'true');
   document.body.insertBefore(siteHost, document.body.firstChild);
-
-  const landingHost = document.createElement('div');
-  landingHost.className = 'field-host';
-  landingHost.id = 'landingFieldHost';
-  landingHost.setAttribute('aria-hidden', 'true');
-  landing.insertBefore(landingHost, landing.firstChild);
 
   /* ---------- HUD ---------- */
   const hud = document.createElement('div');
@@ -101,7 +96,7 @@
     '<div class="fh-group"><span class="fh-acid">[SYS]</span><span>ONLINE</span><span class="fh-dot"></span><span class="fh-cyan">[NET]</span><span id="fhNet">0x7F3A</span></div>' +
     '<div class="fh-group"><span class="fh-magenta">[REC]</span><span class="fh-rec">●</span><span id="fhTime">00:00:00</span></div>' +
     '<div class="fh-group"><span class="fh-cyan">[SIG]</span><span class="fh-sig" id="fhSig">▂▄▆█</span><span id="fhCoord">X:0000 Y:0000</span></div>' +
-    '<div class="fh-group"><span class="fh-acid" id="fhSection">[00] INTRO</span><span>[<span id="fhBar">────────</span>]</span><span id="fhPct">00%</span></div>';
+    '<div class="fh-group"><span class="fh-acid" id="fhSection">[00] HELLO</span><span>[<span id="fhBar">────────</span>]</span><span id="fhPct">00%</span></div>';
   document.body.appendChild(hud);
 
   /* ---------- decrypt ---------- */
@@ -109,7 +104,7 @@
   decrypt.className = 'field-decrypt';
   decrypt.id = 'fieldDecrypt';
   decrypt.setAttribute('aria-hidden', 'true');
-  decrypt.innerHTML = '<span class="fd-tag">DECRYPTING</span> <span id="fdText">00 / INTRO</span>';
+  decrypt.innerHTML = '<span class="fd-tag">DECRYPTING</span> <span id="fdText">00 / HELLO</span>';
   document.body.appendChild(decrypt);
 
   /* ---------- debug panel ---------- */
@@ -132,9 +127,8 @@
   document.body.appendChild(panel);
 
   /* ---------- field controller ---------- */
-  let activeHost = landingHost;
+  const activeHost = siteHost;
   let field = null;
-  let siteStarted = false;
   let sectionsStarted = false;
   let sectionObserver = null;
   let decryptTimer = 0;
@@ -491,16 +485,6 @@
     els.forEach(function (el) { sectionObserver.observe(el); });
   }
 
-  /* ---------- landing -> site ---------- */
-  window.addEventListener('landing:enter', function () {
-    destroyField();
-    activeHost = siteHost;
-    siteStarted = true;
-    mountField();
-    startSections();
-    updateHud();
-  });
-
   /* ---------- panel ---------- */
   function presetOptions() {
     return state.engine === 'asciify' ? FIELD_PRESETS_KIT : FIELD_PRESETS_2D;
@@ -578,9 +562,25 @@
     });
   }
 
+  /* ---------- intro visibility (hide the site HUD over the intro) ---------- */
+  const introEl = document.getElementById('asciiLanding');
+  function updateIntroVisibility() {
+    if (!introEl) return;
+    const r = introEl.getBoundingClientRect();
+    const cover = Math.max(0, Math.min(r.bottom, window.innerHeight) - Math.max(r.top, 0)) / Math.max(1, window.innerHeight);
+    html.classList.toggle('intro-visible', cover > .45);
+  }
+  if (introEl) {
+    html.classList.add('intro-visible');
+    updateIntroVisibility();
+    window.addEventListener('scroll', updateIntroVisibility, { passive: true });
+    window.addEventListener('resize', updateIntroVisibility);
+  }
+
   /* ---------- init ---------- */
   bindPanel();
   mountField();
+  startSections();
   updateHud();
   hudTimer = setInterval(updateHud, 130);
   if (debug) panel.hidden = false;

@@ -204,7 +204,10 @@
   function drawDukeBg(now) {
     if (!dukeBg) return;
     const size = sizeDukeBg();
-    if (!size) return;
+    if (!size) {
+      if (!prefersReduced) bgRaf = requestAnimationFrame(drawDukeBg);
+      return;
+    }
     const ctx = dukeBg.getContext('2d');
     ctx.setTransform(size.dpr, 0, 0, size.dpr, 0, 0);
     ctx.clearRect(0, 0, size.w, size.h);
@@ -379,7 +382,7 @@
       dbg('targets=' + count + ' cols=' + cols + ' rows=' + rows);
 
       const start = performance.now();
-      const duration = 2.4;
+      const duration = 1.8;
       const fastParam = parseFloat(params.get('fast'));
       const speed = Number.isFinite(fastParam) && fastParam > 0 ? fastParam : 1;
       const total = duration / speed;
@@ -449,8 +452,28 @@
 
   requestAnimationFrame(function () {
     root.classList.add('play');
-    startDukeBg();
   });
+  if (dukeBg) {
+    if ('IntersectionObserver' in window) {
+      const bgIO = new IntersectionObserver(function (entries) {
+        if (entries[0].isIntersecting) startDukeBg();
+        else stopDukeBg();
+      }, { threshold: .01 });
+      bgIO.observe(dukeBg);
+    } else {
+      startDukeBg();
+    }
+  }
+  if ('IntersectionObserver' in window) {
+    const introIO = new IntersectionObserver(function (entries) {
+      if (entries[0].isIntersecting) return;
+      /* Scrolled away mid-scramble: stop the fixed overlay, show the result. */
+      scrambleRun++;
+      cancelAnimationFrame(scrambleRAF);
+      revealInstant();
+    }, { threshold: 0 });
+    introIO.observe(landing);
+  }
 
   /* live / static */
   const params = new URLSearchParams(location.search);
@@ -515,7 +538,6 @@
     canvas.hidden = false;
     canvas.style.opacity = '0';
     fitDuke();
-    startDukeBg();
     const stage = canvas.parentElement;
     if (stage && window.ResizeObserver) {
       dukeRO = new ResizeObserver(scheduleDukeFit);
@@ -524,23 +546,16 @@
       window.addEventListener('resize', scheduleDukeFit);
     }
     hint.classList.remove('is-error');
-    hint.textContent = 'ascii field online';
+    hint.textContent = 'scroll ↓';
     runScramble();
   }
 
   loadSourceImage().then(function (img) {
-    if (!document.documentElement.classList.contains('landing-open')) return;
     if (!img) {
       showFallback('image unavailable — fallback');
       return;
     }
     startDuke();
-  });
-
-  window.addEventListener('landing:enter', function () {
-    scrambleRun++;
-    cancelAnimationFrame(scrambleRAF);
-    cleanupDuke();
   });
 
   window.addEventListener('pagehide', function () {

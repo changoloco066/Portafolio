@@ -28,7 +28,7 @@
 
 <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
 
-<div id="asciiLanding" class="ascii-landing" role="dialog" aria-modal="true" aria-label="ASCII intro">
+<section id="asciiLanding" class="ascii-landing" aria-label="ASCII intro">
   <pre class="bg-ascii" id="bgAscii" aria-hidden="true"></pre>
   <canvas class="scramble" id="scramble" aria-hidden="true"></canvas>
   <pre id="debug" style="display:none;position:fixed;left:12px;bottom:52px;z-index:100000;max-width:90vw;padding:8px 10px;background:rgba(0,0,0,.8);border:1px solid #202523;color:#4CFF7A;font:11px/1.5 monospace;white-space:pre-wrap;"></pre>
@@ -62,7 +62,7 @@
           <p><span class="prompt">&gt;</span> This is the other side of the screen.</p>
         </div>
         <div class="links">
-          <a href="#about" id="enterPortfolio">[ enter portfolio ]</a>
+          <a href="#hero" id="enterPortfolio">[ enter portfolio ]</a>
           <a href="https://github.com/changoloco066" target="_blank" rel="noopener">[ github ]</a>
         </div>
         <p class="meta">saltillo, mx <span class="sep">/</span> tecNM <span class="sep">/</span> systems eng.</p>
@@ -82,7 +82,7 @@
         <span class="artifact" id="artLabel">duke.cutout · field.live</span>
       </div>
       <div class="status-right">
-        <span class="hint" id="hint">ascii field online</span>
+        <span class="hint" id="hint">scroll ↓</span>
       </div>
     </footer>
   </section>
@@ -160,86 +160,18 @@
        :=%%*                                     =@@@@@@@@#     
                                                    %@##%=       
 </script>
-</div>
+</section>
 <noscript>
   <style>
     #asciiLanding{display:none!important;}
-    html.landing-open,body.landing-open{overflow:auto!important;}
   </style>
 </noscript>
 <script>
 (function () {
   var landing = document.getElementById('asciiLanding');
   if (!landing) return;
-  var open = true;
-  var siteEls = [];
-  try { history.scrollRestoration = 'manual'; } catch (e) {}
-  window.scrollTo(0, 0);
-  document.documentElement.classList.add('landing-open');
-  document.body.classList.add('landing-open');
-
-  function lockSite() {
-    if (!open) return;
-    Array.prototype.forEach.call(document.body.children, function (el) {
-      if (el === landing || el.tagName === 'SCRIPT' || el.tagName === 'STYLE' || el.tagName === 'NOSCRIPT') return;
-      el.inert = true;
-      siteEls.push(el);
-    });
-  }
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', lockSite, { once: true });
-  } else {
-    lockSite();
-  }
-
-  function enter() {
-    if (!open) return;
-    open = false;
-    document.documentElement.classList.remove('landing-open');
-    document.body.classList.remove('landing-open');
-    siteEls.forEach(function (el) { el.inert = false; });
-    landing.classList.add('is-leaving');
-    window.dispatchEvent(new CustomEvent('landing:enter'));
-    setTimeout(function () { landing.hidden = true; }, 450);
-    var target = document.getElementById('about') || document.getElementById('hero');
-    if (target) {
-      setTimeout(function () {
-        var top = target.getBoundingClientRect().top + window.scrollY;
-        var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        if (reduce) {
-          window.scrollTo({ top: top, behavior: 'instant' });
-          return;
-        }
-        var startY = window.scrollY;
-        window.scrollTo({ top: top, behavior: 'smooth' });
-        /* Smooth scroll can be dropped while the field boots; land there anyway. */
-        setTimeout(function () {
-          if (Math.abs(window.scrollY - startY) < 2) {
-            window.scrollTo({ top: top, behavior: 'instant' });
-          }
-        }, 320);
-      }, 60);
-    }
-    try { history.replaceState(null, '', '#about'); } catch (e) {}
-  }
-  window.enterPortfolio = enter;
-  var enterLink = document.getElementById('enterPortfolio');
-  if (enterLink) enterLink.addEventListener('click', function (e) { e.preventDefault(); enter(); });
-  window.addEventListener('keydown', function (e) {
-    if (!open || e.key !== 'Enter' || e.metaKey || e.ctrlKey || e.altKey) return;
-    var t = e.target;
-    if (t instanceof Element && t.closest('button, a, input, textarea, select')) return;
-    e.preventDefault();
-    enter();
-  });
-
-  if (new URLSearchParams(location.search).get('enter') === '1') {
-    setTimeout(enter, 600);
-  }
-
-  /* If the live intro cannot start, show the readable fallback instead of trapping the page. */
+  /* If the live intro cannot start, let the copy show instead of trapping it. */
   setTimeout(function () {
-    if (!open) return;
     var cv = landing.querySelector('#asciiLive');
     if (!cv || cv.hidden || !cv.width) {
       var term = landing.querySelector('.terminal');
@@ -251,7 +183,7 @@
 
 <nav id="top">
   <div class="wrap">
-    <a class="brand mono" href="#hero">visitor@josue<span class="dot">:~$</span></a>
+    <a class="brand mono" href="#asciiLanding">visitor@josue<span class="dot">:~$</span></a>
     <div class="nav-right">
       <span class="nav-loc mono">saltillo, mx · <span id="localTime">--:--</span></span>
       <button class="nav-toggle mono" id="navToggle" aria-expanded="false" aria-controls="navMenu">menu</button>
@@ -316,7 +248,7 @@
 <section id="about">
   <div class="wrap">
     <div class="section-head reveal">
-      <span class="idx mono">00</span>
+      <span class="idx mono">02</span>
       <h2>whoami</h2>
       <span class="head-line" aria-hidden="true"></span>
       <span class="jp" aria-hidden="true">自己</span>
@@ -376,7 +308,7 @@
 <section id="projects">
   <div class="wrap">
     <div class="section-head reveal">
-      <span class="idx mono">01</span>
+      <span class="idx mono">03</span>
       <h2>Projects</h2>
       <span class="head-line" aria-hidden="true"></span>
       <span class="jp" aria-hidden="true">作品</span>
@@ -671,7 +603,7 @@
 <section id="stack">
   <div class="wrap">
     <div class="section-head reveal">
-      <span class="idx mono">02</span>
+      <span class="idx mono">04</span>
       <h2>Stack</h2>
       <span class="head-line" aria-hidden="true"></span>
       <span class="jp" aria-hidden="true">装備</span>
@@ -730,7 +662,7 @@
   </div>
   <div class="wrap footer-bottom mono">
     <span>© 2026 Josué Sánchez</span>
-    <a href="#hero">back to top ↑</a>
+    <a href="#asciiLanding">back to top ↑</a>
     <span>built with ink &amp; caffeine</span>
   </div>
 </footer>
