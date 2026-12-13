@@ -19,11 +19,6 @@ if (!animeLib || !hasIO) {
 /* ------------------------------------------------------------
    helpers
    ------------------------------------------------------------ */
-function lockScroll(lock) {
-  document.documentElement.style.overflow = lock ? 'hidden' : '';
-  document.body.style.overflow = lock ? 'hidden' : '';
-}
-
 function docTop(el) {
   let y = 0;
   while (el) {
@@ -57,119 +52,12 @@ if (localTime) {
 }
 
 /* ------------------------------------------------------------
-   boot terminal — short, skippable, remembered
+   hero entrance trigger
    ------------------------------------------------------------ */
-const bootOverlay = $('#bootOverlay');
-const bootBody = $('#bootBody');
-let bootDone = false;
 let heroPlayed = false;
-
-const bootScript = [
-  { type: 'cmd', prompt: 'visitor@josue:~$ ', text: 'ssh portfolio' },
-  { type: 'out', text: '[ok] ink loaded' },
-  { type: 'out', text: '[ok] automaton ready' },
-  { type: 'out', text: '[ok] welcome' }
-];
 
 function onAppReady() {
   playHeroEntrance();
-}
-
-function hideBoot(instant = false) {
-  if (!bootOverlay || bootDone) return;
-  bootDone = true;
-  lockScroll(false);
-  try { sessionStorage.setItem('bootSeen', '1'); } catch (e) {}
-
-  if (instant || prefersReduced || !animeLib) {
-    bootOverlay.style.display = 'none';
-    onAppReady();
-    return;
-  }
-
-  animate(bootOverlay, {
-    opacity: [1, 0],
-    duration: 400,
-    ease: 'inOutQuad',
-    onComplete: () => {
-      bootOverlay.style.display = 'none';
-      onAppReady();
-    }
-  });
-}
-
-function startBoot() {
-  if (!bootOverlay || !bootBody) {
-    onAppReady();
-    return;
-  }
-
-  let seen = false;
-  try { seen = sessionStorage.getItem('bootSeen') === '1'; } catch (e) {}
-
-  if (seen || prefersReduced || !animeLib) {
-    bootOverlay.style.display = 'none';
-    bootDone = true;
-    onAppReady();
-    return;
-  }
-
-  lockScroll(true);
-  let skipped = false;
-  const skip = () => {
-    if (skipped) return;
-    skipped = true;
-    hideBoot();
-  };
-  bootOverlay.addEventListener('click', skip);
-  window.addEventListener('keydown', skip, { once: true });
-
-  (async () => {
-    for (const line of bootScript) {
-      if (skipped) break;
-      const row = document.createElement('div');
-      row.className = 'boot-line' + (line.type === 'out' ? ' boot-out' : '');
-      bootBody.appendChild(row);
-
-      if (line.type === 'cmd') {
-        const prompt = document.createElement('span');
-        prompt.className = 'boot-prompt';
-        prompt.textContent = line.prompt;
-        row.appendChild(prompt);
-
-        const cmd = document.createElement('span');
-        cmd.className = 'boot-cmd typing';
-        row.appendChild(cmd);
-
-        for (const ch of line.text) {
-          if (skipped) break;
-          cmd.textContent += ch;
-          await new Promise(r => setTimeout(r, 24 + Math.random() * 44));
-        }
-        cmd.classList.remove('typing');
-        await new Promise(r => setTimeout(r, 180));
-      } else {
-        row.textContent = line.text;
-        await new Promise(r => setTimeout(r, 130));
-      }
-      bootBody.scrollTop = bootBody.scrollHeight;
-    }
-
-    if (!skipped) {
-      const cursorRow = document.createElement('div');
-      cursorRow.className = 'boot-line';
-      const prompt = document.createElement('span');
-      prompt.className = 'boot-prompt';
-      prompt.textContent = 'visitor@josue:~/portfolio$ ';
-      cursorRow.appendChild(prompt);
-      const cursor = document.createElement('span');
-      cursor.className = 'boot-cursor';
-      cursorRow.appendChild(cursor);
-      bootBody.appendChild(cursorRow);
-      await new Promise(r => setTimeout(r, 260));
-      hideBoot();
-    }
-  })();
 }
 
 /* ------------------------------------------------------------
@@ -293,7 +181,7 @@ function playHeroEntrance() {
 
 splitName();
 primeHero();
-startBoot();
+onAppReady();
 
 /* ------------------------------------------------------------
    scroll reveals

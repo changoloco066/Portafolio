@@ -91,58 +91,6 @@ html{ scrollbar-width: thin; scrollbar-color: var(--amber-dim) var(--ink); }
   box-shadow: 0 0 6px rgba(76,255,122,.5);
 }
 
-/* ---------- boot ---------- */
-.boot-overlay{
-  position: fixed;
-  inset: 0;
-  z-index: 11000;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-  background:
-    radial-gradient(ellipse 60% 50% at 50% 40%, rgba(232,163,61,.05), transparent 70%),
-    var(--ink);
-}
-.boot-window{
-  width: min(620px, 100%);
-  border: 1px solid var(--rule);
-  border-radius: 8px;
-  overflow: hidden;
-  background: var(--ink-soft);
-  box-shadow: 0 20px 60px -20px rgba(0,0,0,.75);
-}
-.boot-body{
-  padding: 20px 22px;
-  min-height: 154px;
-  max-height: 60vh;
-  overflow-y: auto;
-  font-size: 13px;
-  line-height: 1.7;
-  color: var(--dim);
-}
-.boot-line{ white-space: pre-wrap; word-break: break-word; }
-.boot-prompt{ color: var(--teal); }
-.boot-cmd{ color: var(--parchment); }
-.boot-cmd.typing::after,
-.boot-cursor{
-  content:"";
-  display: inline-block;
-  width: 7px;
-  height: 14px;
-  margin-left: 2px;
-  vertical-align: -2px;
-  background: var(--amber);
-  animation: blink 1s step-end infinite;
-}
-.boot-out{ color: var(--dim); }
-.boot-hint{
-  padding: 0 22px 16px;
-  font-size: 10.5px;
-  color: #4a544f;
-  text-align: right;
-}
-
 /* ---------- shared terminal chrome ---------- */
 .term-bar{
   display: flex;
