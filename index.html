@@ -15,6 +15,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,500;9..144,600;9..144,700&family=JetBrains+Mono:wght@400;500;600&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;600&display=swap&text=%E5%BA%8F%E8%87%AA%E5%B7%B1%E4%BD%9C%E5%93%81%E8%A3%85%E5%82%99%E7%B5%82%E6%97%85%E7%8B%AC%E8%A1%8C%E9%81%93" rel="stylesheet">
 <link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/landing.css">
 <noscript>
   <style>
     .reveal{ opacity: 1 !important; transform: none !important; }
@@ -27,6 +28,214 @@
 
 <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
 <div class="cursor-glow" id="cursorGlow" aria-hidden="true"></div>
+
+<div id="asciiLanding" class="ascii-landing" role="dialog" aria-modal="true" aria-label="ASCII intro">
+  <pre class="bg-ascii" id="bgAscii" aria-hidden="true"></pre>
+  <canvas class="scramble" id="scramble" aria-hidden="true"></canvas>
+  <pre id="debug" style="display:none;position:fixed;left:12px;bottom:52px;z-index:100000;max-width:90vw;padding:8px 10px;background:rgba(0,0,0,.8);border:1px solid #202523;color:#4CFF7A;font:11px/1.5 monospace;white-space:pre-wrap;"></pre>
+
+  <section class="terminal is-scrambling" aria-label="ASCII intro">
+    <header class="status status--top">
+      <div class="status-left">
+        <span class="user">visitor@josue</span><span class="colon">:~$</span>
+        <span class="cmd">./hello --first</span><span class="cursor" aria-hidden="true"></span>
+      </div>
+      <div class="status-right">
+        <span class="live-dot" id="modeDot" aria-hidden="true"></span>
+        <span class="mode" id="modeLabel">live</span>
+        <span class="sep">/</span><span class="utf">utf-8</span>
+      </div>
+    </header>
+
+    <section class="hero">
+      <div class="copy">
+        <p class="eyebrow">// hello_world.sh — first contact</p>
+        <h1 aria-label="Hello, World!">
+          <span class="line">Hello,</span>
+          <span class="line amber">World!<span class="block-cursor" aria-hidden="true"></span></span>
+        </h1>
+        <div class="ode">
+          <p><span class="prompt">&gt;</span> Every system starts with a hello —</p>
+          <p class="dim"><span class="prompt">&gt;</span> a lexer, a spark, a first line compiled.</p>
+        </div>
+        <div class="sub">
+          <p><span class="prompt">&gt;</span> I build from the lexer up to the hardware.</p>
+          <p><span class="prompt">&gt;</span> This is the other side of the screen.</p>
+        </div>
+        <div class="links">
+          <a href="#about" id="enterPortfolio">[ enter portfolio ]</a>
+          <a href="https://github.com/changoloco066" target="_blank" rel="noopener">[ github ]</a>
+        </div>
+        <p class="meta">saltillo, mx <span class="sep">/</span> tecNM <span class="sep">/</span> systems eng.</p>
+      </div>
+
+      <div class="art">
+        <div class="art-stage">
+          <pre id="asciiStatic" class="ascii" aria-hidden="true"></pre>
+          <canvas id="asciiLive" class="ascii-live" aria-hidden="true" hidden></canvas>
+        </div>
+      </div>
+    </section>
+
+    <footer class="status status--bottom">
+      <div class="controls">
+        <button type="button" id="replay">[ replay ]</button>
+        <span class="artifact" id="artLabel">wave.live · amber</span>
+      </div>
+      <div class="status-right">
+        <span class="hint" id="hint">pointer over the art</span>
+      </div>
+    </footer>
+  </section>
+
+  <script type="text/plain" id="waveArt">                                             *#@@#*             
+                                             @@@@@@=        **: 
+                                             @@@@@@#     -@@@@@#
+                                     *#@#    @@@@@@@.   -@@@@@@#
+                                    @@@#@@   @@@@@@@=   @@@@@@@*
+                                   .@@@@@@#  @@@@@@@#  =#@@@@@@ 
+                                    @@@@@@@= *@@@@@@@: @@@@@@@. 
+                                    %@@@@@@@* @@@@@@@@:@@@@@@#  
+              @#.                    @@@@@@@@*%@@@@@@@@@@@@@@%  
+              %@@#:                  *@@@@@@@@@@@@@@@@@@@@@@@%  
+              :@@@@@-                 #@@@@@@@@@@@@@@@@@@@@@@@  
+              -@@@@@@#                 @@@@@@@@@@@@@@@@@@@@@@@  
+               @@@@@@@@%                @@@@@@@@@@@@@@@@@@@@@@* 
+               @@@@@@@@@@=               #@@@@@@@@@@@@@@@@@@@@@ 
+               @@@@@@@@@@#@.              :@@@@@@@@@@@@@@@@@@@@ 
+               @@@@@@@@@@@@@=          .*#%@@@@@@@@@@@@@@@@@@@@ 
+               @@@@@@@@@@@@@@@.      =@@@@@@@@@@@@@@@@@@@@@@@@% 
+               @@@@@@@@@@@@@@@@=    %@@@@@@@@@@@@@@@@@@@@@@@@@  
+               @@@@@@@@@@@@@@@@@@   #@@@@@@@@@@@@@@@@@@@@@@@#   
+               @@@@@@@@@@@@@@@@@@@:  @@@@#==%@@@@@@@@@@@@@#     
+              .@@@@@@@@@@@@@@@@@@@@%           %@@@@@@@@@=      
+              .@@@@@@@@@@@@@@@@@@@@@@            -*%@@@@@       
+              -@@@@@@@@@@@@@@@@@@@@@@@.              @@@#       
+              :@@@@@@@@@@@@@@@@@@@@@@@@*             .@#%       
+              =@@@@@@@@@@@@@@@@@@@@@@@@@%             @@#       
+              =@@@@@@@@@@@@@@@@@@@@@@@@@@#            @@%       
+              %@@@@@@@@@@#%%===%##@@@@@@@##           %@#       
+              %@@@@@@@#*******=*=*%#@@@@@@@@          #@%       
+              @@@@@@#:  ***=*=======%@@#==@@@         @@%       
+              @@@@@**  :****=**=*%===#@%  :@@@       #@@.       
+              @@@@=**=***=*=*======%=%@@   *@@@:  :%@@@=        
+             :@@@@****=*=***=*=*===%%#@@    =#@@@@@@@@%         
+             =#@@@*==*=**==*======%%=#@#     %@@@@@@@@          
+             %@@@@%*=*==*=*==*=%%#####@.      #@@@@@@*          
+             @@@@@@=*==*======####%##@*        @@@@@@           
+            .@@@@@@@%*=======##%#%@@@*          @@@@@           
+            #@@@* %@@@%==*=*%%###@@#            *@@@@           
+           .@@@@    ##@@@@@@@@@@@%               #@@@:          
+           @@@@#      -*%###%=:                   @@@%          
+          ##@@@*                                  -@@@.         
+         %@@@@@                                    %@@@         
+        #@@@@@#                                     @@@=        
+       @#@@@@@*                                     *@@#        
+      @@@@@@@@                                       #@@%.      
+     @@@% @@@#                                        @@@.      
+    @@@%. @@@*                                        ##@#      
+    @@@  :@@@                                          @@@      
+    @@*  #@@#                                          %@@#     
+    @@*  @@@*                                          -@@#     
+    #@@ .@@@                                            @@@*    
+    .@@:=#@@                                            *@@@    
+     #@@%@@%                                             @@@    
+     =#@@@@-                                             #@@*   
+     :@@@@@                                              :@@#   
+     :@@@@#                                              .@@@   
+     ##@@@*                                               @@@   
+    :#@@@@                                                #@@:  
+   :@@@@@@                                                %@@=  
+  %@@@@@@#                                                %@@%  
+ @@@@@@@@*                                                %@@%  
+##@@@@@@@.                   *%###@#%=:                   %@@#  
+@@@@@@@@@                :%@@@@#@@@@@@@@#-                #@@%  
+.@@@@##@@              =@@@@@@#=:*:**%@@@@@*              %@@#  
+   -- @@#            %@@@@@*.          .%@@@#             @@@%  
+     :@@%          =@@@@%-                ##@@:           @@@%  
+     =#@%.       *@@@@=                    :@@@%          @@@*  
+     =@@%      :@@@@=                        @@@#        -@@@.  
+     =@@@    :#@@@%                           @@##       =#@@   
+     :@@@#=%@@@@=                              #@#@      @@@*   
+      @@@#@@@@*                                 #@@@:  .#@@@    
+       :=%%*                                     =@@@@@@@@#     
+                                                   %@##%=       
+</script>
+</div>
+<noscript>
+  <style>
+    #asciiLanding{display:none!important;}
+    html.landing-open,body.landing-open{overflow:auto!important;}
+  </style>
+</noscript>
+<script>
+(function () {
+  var landing = document.getElementById('asciiLanding');
+  if (!landing) return;
+  var open = true;
+  var siteEls = [];
+  try { history.scrollRestoration = 'manual'; } catch (e) {}
+  window.scrollTo(0, 0);
+  document.documentElement.classList.add('landing-open');
+  document.body.classList.add('landing-open');
+
+  function lockSite() {
+    if (!open) return;
+    Array.prototype.forEach.call(document.body.children, function (el) {
+      if (el === landing || el.tagName === 'SCRIPT' || el.tagName === 'STYLE' || el.tagName === 'NOSCRIPT') return;
+      el.inert = true;
+      siteEls.push(el);
+    });
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', lockSite, { once: true });
+  } else {
+    lockSite();
+  }
+
+  function enter() {
+    if (!open) return;
+    open = false;
+    document.documentElement.classList.remove('landing-open');
+    document.body.classList.remove('landing-open');
+    siteEls.forEach(function (el) { el.inert = false; });
+    landing.classList.add('is-leaving');
+    window.dispatchEvent(new CustomEvent('landing:enter'));
+    setTimeout(function () { landing.hidden = true; }, 450);
+    var target = document.getElementById('about') || document.getElementById('hero');
+    if (target) {
+      setTimeout(function () {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 60);
+    }
+    try { history.replaceState(null, '', '#about'); } catch (e) {}
+  }
+  window.enterPortfolio = enter;
+  var enterLink = document.getElementById('enterPortfolio');
+  if (enterLink) enterLink.addEventListener('click', function (e) { e.preventDefault(); enter(); });
+  window.addEventListener('keydown', function (e) {
+    if (!open || e.key !== 'Enter' || e.metaKey || e.ctrlKey || e.altKey) return;
+    var t = e.target;
+    if (t instanceof Element && t.closest('button, a, input, textarea, select')) return;
+    e.preventDefault();
+    enter();
+  });
+
+  if (new URLSearchParams(location.search).get('enter') === '1') {
+    setTimeout(enter, 600);
+  }
+
+  /* If the live intro cannot start, show the readable fallback instead of trapping the page. */
+  setTimeout(function () {
+    if (!open) return;
+    var cv = landing.querySelector('#asciiLive');
+    if (!cv || cv.hidden || !cv.width) {
+      var term = landing.querySelector('.terminal');
+      if (term) term.classList.remove('is-scrambling');
+    }
+  }, 6000);
+})();
+</script>
 
 <aside class="scroll-rail" id="scrollRail" aria-label="Section progress">
   <div class="rail-track" id="railTrack">
@@ -526,6 +735,7 @@
 </footer>
 
 <script src="js/vendor/anime.umd.min.js" defer></script>
+<script src="js/landing.js" defer></script>
 <script src="js/main.js" defer></script>
 </body>
 </html>
