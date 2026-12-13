@@ -10,6 +10,7 @@
   const artEl = landing.querySelector('#waveArt');
   const pre = landing.querySelector('#asciiStatic');
   const canvas = landing.querySelector('#asciiLive');
+  const dukeBg = landing.querySelector('#dukeBg');
   const root = landing.querySelector('.terminal');
   const hint = landing.querySelector('#hint');
   const modeLabel = landing.querySelector('#modeLabel');
@@ -64,6 +65,113 @@
     bgTimer = setTimeout(buildBg, 180);
   });
 
+  /* source image, shared by the scramble and the solid cutout */
+  let sourceCache = null;
+  let sourcePromise = null;
+
+  function cutoutFromImage(im) {
+    const c = document.createElement('canvas');
+    c.width = im.width;
+    c.height = im.height;
+    const ctx = c.getContext('2d');
+    ctx.drawImage(im, 0, 0);
+    let frame;
+    try {
+      frame = ctx.getImageData(0, 0, c.width, c.height);
+    } catch (err) {
+      return im;
+    }
+    const w = c.width;
+    const h = c.height;
+    const data = frame.data;
+    const visited = new Uint8Array(w * h);
+    const stack = [];
+    const isWhite = function (p) {
+      const i = p * 4;
+      return data[i] > 225 && data[i + 1] > 225 && data[i + 2] > 225;
+    };
+    const push = function (x, y) {
+      const p = y * w + x;
+      if (!visited[p] && isWhite(p)) {
+        visited[p] = 1;
+        stack.push(p);
+      }
+    };
+    for (let x = 0; x < w; x++) { push(x, 0); push(x, h - 1); }
+    for (let y = 0; y < h; y++) { push(0, y); push(w - 1, y); }
+    while (stack.length) {
+      const p = stack.pop();
+      const x = p % w;
+      const y = (p - x) / w;
+      data[p * 4 + 3] = 0;
+      if (x > 0) push(x - 1, y);
+      if (x < w - 1) push(x + 1, y);
+      if (y > 0) push(x, y - 1);
+      if (y < h - 1) push(x, y + 1);
+    }
+    /* Eat the pale anti-aliased fringe left by the white matte. */
+    for (let pass = 0; pass < 2; pass++) {
+      const kill = [];
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          const p = y * w + x;
+          const i = p * 4;
+          if (data[i + 3] === 0) continue;
+          const lum = (data[i] + data[i + 1] + data[i + 2]) / 3;
+          if (lum < 218) continue;
+          if ((x > 0 && data[(p - 1) * 4 + 3] === 0) ||
+              (x < w - 1 && data[(p + 1) * 4 + 3] === 0) ||
+              (y > 0 && data[(p - w) * 4 + 3] === 0) ||
+              (y < h - 1 && data[(p + w) * 4 + 3] === 0)) {
+            kill.push(i);
+          }
+        }
+      }
+      for (let k = 0; k < kill.length; k++) data[kill[k] + 3] = 0;
+    }
+    /* Blacken the outer anti-aliased fringe so no pale sticker outline is left. */
+    for (let pass = 0; pass < 2; pass++) {
+      const fixes = [];
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          const p = y * w + x;
+          const i = p * 4;
+          if (data[i + 3] === 0) continue;
+          const lum = (data[i] + data[i + 1] + data[i + 2]) / 3;
+          if (lum < 26) continue;
+          if ((x > 0 && data[(p - 1) * 4 + 3] === 0) ||
+              (x < w - 1 && data[(p + 1) * 4 + 3] === 0) ||
+              (y > 0 && data[(p - w) * 4 + 3] === 0) ||
+              (y < h - 1 && data[(p + w) * 4 + 3] === 0)) {
+            fixes.push(i);
+          }
+        }
+      }
+      for (let k = 0; k < fixes.length; k++) {
+        data[fixes[k]] = 7;
+        data[fixes[k] + 1] = 9;
+        data[fixes[k] + 2] = 10;
+      }
+    }
+    ctx.putImageData(frame, 0, 0);
+    return c;
+  }
+
+  function loadSourceImage() {
+    if (sourceCache) return Promise.resolve(sourceCache);
+    if (sourcePromise) return sourcePromise;
+    sourcePromise = new Promise(function (resolve) {
+      const im = new Image();
+      im.onload = function () {
+        sourceCache = cutoutFromImage(im);
+        resolve(sourceCache);
+      };
+      im.onerror = function () { resolve(null); };
+      im.src = 'src/img/wave-transparent.png';
+    });
+    return sourcePromise;
+  }
+
   /* full-screen scramble -> duke */
   let scrambleRun = 0;
   let scrambleRAF = 0;
@@ -73,13 +181,84 @@
     return x * x * (3 - 2 * x);
   }
 
-  function setLandingLoading(t, done) {
-    const fill = document.getElementById('llFill');
-    const pct = document.getElementById('llPct');
-    const tag = document.getElementById('llTag');
-    if (fill) fill.style.width = Math.round(t * 100) + '%';
-    if (pct) pct.textContent = String(Math.round(t * 100)).padStart(2, '0') + '%';
-    if (done && tag) tag.textContent = 'ACCESS GRANTED';
+  /* ---------- animated ascii halo behind the cutout ---------- */
+  const bgChars = ' .:-=+*#%@';
+  let bgRaf = 0;
+
+  function sizeDukeBg() {
+    if (!dukeBg) return null;
+    const stage = dukeBg.parentElement;
+    if (!stage) return null;
+    const rect = stage.getBoundingClientRect();
+    if (!rect.width || !rect.height) return null;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const bw = Math.round(rect.width * dpr);
+    const bh = Math.round(rect.height * dpr);
+    if (dukeBg.width !== bw || dukeBg.height !== bh) {
+      dukeBg.width = bw;
+      dukeBg.height = bh;
+    }
+    return { w: rect.width, h: rect.height, dpr: dpr };
+  }
+
+  function drawDukeBg(now) {
+    if (!dukeBg) return;
+    const size = sizeDukeBg();
+    if (!size) return;
+    const ctx = dukeBg.getContext('2d');
+    ctx.setTransform(size.dpr, 0, 0, size.dpr, 0, 0);
+    ctx.clearRect(0, 0, size.w, size.h);
+    const cellW = 10;
+    const cellH = 16;
+    const cols = Math.ceil(size.w / cellW);
+    const rows = Math.ceil(size.h / cellH);
+    const t = now * .001;
+    const cx = size.w * (size.w <= 700 ? .5 : .56);
+    const cy = size.h / 2;
+    const rx = size.w * (size.w <= 700 ? .5 : .28);
+    const ry = size.h * .92;
+    ctx.font = '600 13px "JetBrains Mono", monospace';
+    ctx.textBaseline = 'top';
+    for (let y = 0; y < rows; y++) {
+      const py = y * cellH + 8;
+      for (let x = 0; x < cols; x++) {
+        const px = x * cellW + 5;
+        const nx = (px - cx) / rx;
+        const ny = (py - cy) / ry;
+        const d = Math.sqrt(nx * nx + ny * ny);
+        if (d > 1.12) continue;
+        const u = (px - cx) / size.w;
+        const v = (py - cy) / size.h;
+        const wave =
+          Math.sin(u * 24 + Math.sin(v * 17 + t * .6) * 1.8 + t * 1.1) +
+          .62 * Math.sin(v * 30 - t * .9 + u * 9) +
+          .34 * Math.sin((u + v) * 44 + t * .4);
+        let val = .5 + wave * .21;
+        val += (Math.sin(px * 12.9898 + py * 78.233 + t * 2.1) * .5 + .5) * .08;
+        val = Math.max(0, Math.min(1, val));
+        const ch = bgChars[Math.floor(val * (bgChars.length - 1))];
+        if (ch === ' ') continue;
+        const fade = Math.max(0, Math.min(1, (1.12 - d) / .38));
+        const alpha = (.1 + val * .5) * fade;
+        if (alpha < .02) continue;
+        ctx.fillStyle = val > .78
+          ? 'rgba(242,255,0,' + alpha.toFixed(3) + ')'
+          : 'rgba(0,240,255,' + alpha.toFixed(3) + ')';
+        ctx.fillText(ch, x * cellW, y * cellH);
+      }
+    }
+    if (!prefersReduced) bgRaf = requestAnimationFrame(drawDukeBg);
+  }
+
+  function startDukeBg() {
+    if (!dukeBg) return;
+    cancelAnimationFrame(bgRaf);
+    bgRaf = requestAnimationFrame(drawDukeBg);
+  }
+
+  function stopDukeBg() {
+    cancelAnimationFrame(bgRaf);
+    bgRaf = 0;
   }
 
   function revealInstant() {
@@ -91,7 +270,6 @@
     }
     if (canvas) canvas.style.opacity = '1';
     root.classList.remove('is-scrambling');
-    setLandingLoading(1, true);
   }
 
   function revealAfterScramble(token) {
@@ -99,7 +277,6 @@
     if (scrambleCanvas) scrambleCanvas.style.opacity = '0';
     if (canvas) canvas.style.opacity = '1';
     root.classList.remove('is-scrambling');
-    setLandingLoading(1, true);
     setTimeout(function () {
       if (token === scrambleRun && scrambleCanvas) scrambleCanvas.classList.remove('is-active');
     }, 500);
@@ -120,17 +297,7 @@
     root.classList.add('is-scrambling');
     canvas.style.opacity = '0';
 
-    let sourceImg = null;
-    try {
-      sourceImg = await new Promise(function (resolve) {
-        const im = new Image();
-        im.onload = function () { resolve(im); };
-        im.onerror = function () { resolve(null); };
-        im.src = 'src/img/wave-transparent.png';
-      });
-    } catch (err) {
-      sourceImg = null;
-    }
+    let sourceImg = await loadSourceImage();
     if (token !== scrambleRun) return;
 
     requestAnimationFrame(function () {
@@ -195,7 +362,8 @@
               const g = image.data[i + 1];
               const b = image.data[i + 2];
               const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-              let ci = Math.floor(lum * (ramp.length - 1));
+              /* Dark pixels get the dense marks: the figure reads as a cutout. */
+              let ci = Math.floor((1 - lum) * (ramp.length - 1));
               ci = Math.max(0, Math.min(ramp.length - 1, ci));
               const d = Math.hypot(px - centerX, py - centerY) / maxDist;
               targets[y * cols + x] = {
@@ -223,7 +391,6 @@
       function frame(now) {
         if (token !== scrambleRun) return;
         const t = Math.min(1, (now - start) / (total * 1000));
-        setLandingLoading(t, false);
         if (now - last < 33) {
           scrambleRAF = requestAnimationFrame(frame);
           return;
@@ -280,82 +447,105 @@
     });
   }
 
-  /* replay */
-  function replay() {
-    if (canvas && !canvas.hidden && canvas.width) {
-      runScramble();
-      return;
-    }
-    root.classList.remove('play');
-    void root.offsetWidth;
+  requestAnimationFrame(function () {
     root.classList.add('play');
-  }
-  landing.querySelector('#replay').addEventListener('click', replay);
-  requestAnimationFrame(function () { root.classList.add('play'); });
+    startDukeBg();
+  });
 
   /* live / static */
-  let stopLive = null;
   const params = new URLSearchParams(location.search);
 
-  async function startLive() {
-    if (location.protocol === 'file:') {
-      throw new Error('live needs a local server');
+  let dukeRO = null;
+  let dukeResizeRaf = 0;
+
+  function fitDuke() {
+    if (!sourceCache || !canvas || canvas.hidden) return;
+    const stage = canvas.parentElement;
+    if (!stage) return;
+    const rect = stage.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const dpr = 2;
+    const scale = Math.min(rect.width / sourceCache.width, rect.height / sourceCache.height);
+    const w = Math.max(1, Math.floor(sourceCache.width * scale));
+    const h = Math.max(1, Math.floor(sourceCache.height * scale));
+    canvas.style.width = w + 'px';
+    canvas.style.height = h + 'px';
+    const bw = Math.round(w * dpr);
+    const bh = Math.round(h * dpr);
+    if (canvas.width !== bw || canvas.height !== bh) {
+      canvas.width = bw;
+      canvas.height = bh;
     }
-    const engine = await import('./vendor/asciify-engine.js');
-    if (stopLive) stopLive();
-    stopLive = await engine.asciify('src/img/wave-transparent.png', canvas, {
-      fontSize: 16,
-      options: {
-        charset: ' .:-=+*#%@',
-        colorMode: 'fullcolor',
-        invert: false,
-        hoverEffect: 'trail',
-        hoverStrength: .4,
-        animationStyle: 'none'
-      }
-    });
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    ctx.imageSmoothingEnabled = true;
+    ctx.drawImage(sourceCache, 0, 0, w, h);
+  }
+
+  function scheduleDukeFit() {
+    cancelAnimationFrame(dukeResizeRaf);
+    dukeResizeRaf = requestAnimationFrame(fitDuke);
+  }
+
+  function cleanupDuke() {
+    stopDukeBg();
+    if (dukeRO) {
+      dukeRO.disconnect();
+      dukeRO = null;
+    }
+    window.removeEventListener('resize', scheduleDukeFit);
+    cancelAnimationFrame(dukeResizeRaf);
   }
 
   function showFallback(message) {
-    if (stopLive) {
-      stopLive();
-      stopLive = null;
-    }
+    cleanupDuke();
     canvas.hidden = true;
     pre.hidden = false;
     revealInstant();
     modeLabel.textContent = 'offline';
     modeDot.classList.add('is-static');
-    if (artLabel) artLabel.textContent = 'wave.txt · fallback';
+    if (artLabel) artLabel.textContent = 'duke.txt · fallback';
     hint.textContent = message;
     hint.classList.add('is-error');
   }
 
-  if (location.protocol === 'file:') {
-    showFallback('live needs a local server');
-  } else {
-    startLive().then(function () {
-      pre.hidden = true;
-      canvas.hidden = false;
-      canvas.style.opacity = '0';
-      hint.classList.remove('is-error');
-      hint.textContent = 'pointer over the art';
-      runScramble();
-    }).catch(function (err) {
-      console.warn(err);
-      showFallback('live unavailable — fallback');
-    });
+  function startDuke() {
+    pre.hidden = true;
+    canvas.hidden = false;
+    canvas.style.opacity = '0';
+    fitDuke();
+    startDukeBg();
+    const stage = canvas.parentElement;
+    if (stage && window.ResizeObserver) {
+      dukeRO = new ResizeObserver(scheduleDukeFit);
+      dukeRO.observe(stage);
+    } else {
+      window.addEventListener('resize', scheduleDukeFit);
+    }
+    hint.classList.remove('is-error');
+    hint.textContent = 'ascii field online';
+    runScramble();
   }
+
+  loadSourceImage().then(function (img) {
+    if (!document.documentElement.classList.contains('landing-open')) return;
+    if (!img) {
+      showFallback('image unavailable — fallback');
+      return;
+    }
+    startDuke();
+  });
 
   window.addEventListener('landing:enter', function () {
     scrambleRun++;
     cancelAnimationFrame(scrambleRAF);
-    if (stopLive) { stopLive(); stopLive = null; }
+    cleanupDuke();
   });
 
   window.addEventListener('pagehide', function () {
     scrambleRun++;
     cancelAnimationFrame(scrambleRAF);
-    if (stopLive) stopLive();
+    cleanupDuke();
   });
 })();

@@ -92,16 +92,6 @@
   landingHost.setAttribute('aria-hidden', 'true');
   landing.insertBefore(landingHost, landing.firstChild);
 
-  /* ---------- landing loading ---------- */
-  const loading = document.createElement('div');
-  loading.className = 'landing-loading is-visible';
-  loading.setAttribute('aria-hidden', 'true');
-  loading.innerHTML =
-    '<span class="ll-tag" id="llTag">DECRYPTING</span>' +
-    '<span class="ll-bar"><span id="llFill"></span></span>' +
-    '<span class="ll-pct" id="llPct">00%</span>';
-  landing.appendChild(loading);
-
   /* ---------- HUD ---------- */
   const hud = document.createElement('div');
   hud.className = 'field-hud';
@@ -155,11 +145,15 @@
     activeHost.innerHTML = '';
   }
 
+  function applyFieldOpacity() {
+    activeHost.style.setProperty('--field-opacity', String(state.opacity));
+    activeHost.style.opacity = String(state.opacity);
+  }
+
   async function mountField() {
     destroyField();
     if (state.engine === 'off') return;
-    activeHost.style.setProperty('--field-opacity', String(state.opacity));
-    activeHost.style.opacity = String(state.opacity);
+    applyFieldOpacity();
     if (state.engine === 'asciify') {
       try {
         field = await createKit(activeHost);
@@ -499,8 +493,6 @@
 
   /* ---------- landing -> site ---------- */
   window.addEventListener('landing:enter', function () {
-    loading.classList.add('is-done');
-    loading.classList.remove('is-visible');
     destroyField();
     activeHost = siteHost;
     siteStarted = true;
@@ -568,8 +560,7 @@
     });
     opacity.addEventListener('input', function () {
       state.opacity = parseFloat(opacity.value);
-      activeHost.style.setProperty('--field-opacity', state.opacity);
-      activeHost.style.opacity = String(state.opacity);
+      applyFieldOpacity();
     });
     pointer.addEventListener('input', function () {
       state.pointer = parseFloat(pointer.value);

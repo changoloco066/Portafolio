@@ -295,15 +295,25 @@ html.landing-open .scroll-progress{display:none;}
     min-height:0;
     max-height:100%;
   }
+  #asciiLanding .duke-bg{
+    position:absolute;
+    inset:0;
+    z-index:0;
+    display:block;
+    width:100%;
+    height:100%;
+    pointer-events:none;
+    -webkit-mask-image:radial-gradient(ellipse 28% 92% at 56% 50%, #000 0 42%, transparent 90%);
+    mask-image:radial-gradient(ellipse 28% 92% at 56% 50%, #000 0 42%, transparent 90%);
+  }
   #asciiLanding .ascii-live{
     position:relative;
     z-index:1;
     display:block;
-    height:100%;
     width:auto;
-    min-height:0;
+    height:auto;
     max-width:100%;
-    max-height:none;
+    max-height:100%;
   }
   #asciiLanding .ascii{
     position:relative;
@@ -429,8 +439,13 @@ html.landing-open .scroll-progress{display:none;}
     }
     #asciiLanding .art-stage{
       flex:none;
-      height:auto;
+      height:38svh;
+      min-height:230px;
       max-height:38svh;
+    }
+    #asciiLanding .duke-bg{
+      -webkit-mask-image:radial-gradient(ellipse 50% 88% at 50% 50%, #000 0 42%, transparent 90%);
+      mask-image:radial-gradient(ellipse 50% 88% at 50% 50%, #000 0 42%, transparent 90%);
     }
     #asciiLanding .ascii-live{max-height:38svh;}
     #asciiLanding .ascii{font-size:clamp(2.5px,.95vw,4px);-webkit-mask-image:none;mask-image:none;}
