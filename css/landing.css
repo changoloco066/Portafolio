@@ -172,17 +172,6 @@ html.landing-open .cursor-glow{display:none;}
     padding:clamp(18px,3.4vh,38px) 0;
     position:relative;
   }
-  #asciiLanding .hero::before{
-    content:"";
-    position:absolute;
-    inset:0 auto 0 0;
-    width:min(38%,460px);
-    z-index:2;
-    pointer-events:none;
-    background:linear-gradient(90deg,var(--ink) 0%,rgba(7,9,10,.92) 38%,rgba(7,9,10,.55) 70%,transparent 100%);
-    transition:opacity .55s ease;
-  }
-
   #asciiLanding .copy{
     position:absolute;
     left:0;
@@ -318,8 +307,6 @@ html.landing-open .cursor-glow{display:none;}
     min-height:0;
     max-width:100%;
     max-height:none;
-    -webkit-mask-image:radial-gradient(ellipse 86% 94% at 50% 50%, #000 0 78%, transparent 100%);
-    mask-image:radial-gradient(ellipse 86% 94% at 50% 50%, #000 0 78%, transparent 100%);
   }
   #asciiLanding .ascii{
     position:relative;
@@ -390,10 +377,9 @@ html.landing-open .cursor-glow{display:none;}
     transition:opacity .45s ease;
   }
   #asciiLanding .scramble.is-active{opacity:1;}
-  #asciiLanding .copy, #asciiLanding .status, #asciiLanding .ascii, #asciiLanding .ascii-live, #asciiLanding .hero::before{transition:opacity .55s ease;}
+  #asciiLanding .copy, #asciiLanding .status, #asciiLanding .ascii, #asciiLanding .ascii-live{transition:opacity .55s ease;}
   #asciiLanding .terminal.is-scrambling .copy,
   #asciiLanding .terminal.is-scrambling .status,
-  #asciiLanding .terminal.is-scrambling .hero::before,
   #asciiLanding .terminal.is-scrambling .ascii,
   #asciiLanding .terminal.is-scrambling .ascii-live{opacity:0;}
 

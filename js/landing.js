@@ -115,7 +115,7 @@
         const im = new Image();
         im.onload = function () { resolve(im); };
         im.onerror = function () { resolve(null); };
-        im.src = 'src/img/wave.png';
+        im.src = 'src/img/wave-transparent.png';
       });
     } catch (err) {
       sourceImg = null;
@@ -291,7 +291,7 @@
     }
     const engine = await import('./vendor/asciify-engine.js');
     if (stopLive) stopLive();
-    stopLive = await engine.asciify('src/img/wave.png', canvas, {
+    stopLive = await engine.asciify('src/img/wave-transparent.png', canvas, {
       fontSize: 16,
       options: {
         charset: ' .:-=+*#%@',
