@@ -1,5 +1,6 @@
 {
   "dependencies": {
-    "animejs": "^4.5.0"
+    "animejs": "^4.5.0",
+    "asciify-engine": "^5.1.36"
   }
 }
