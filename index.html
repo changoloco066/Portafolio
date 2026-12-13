@@ -16,10 +16,10 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;600&display=swap&text=%E5%BA%8F%E8%87%AA%E5%B7%B1%E4%BD%9C%E5%93%81%E8%A3%85%E5%82%99%E7%B5%82%E6%97%85%E7%8B%AC%E8%A1%8C%E9%81%93" rel="stylesheet">
 <link rel="stylesheet" href="css/styles.css">
 <link rel="stylesheet" href="css/landing.css">
+<link rel="stylesheet" href="css/field.css">
 <noscript>
   <style>
     .reveal{ opacity: 1 !important; transform: none !important; }
-    .rail-boulder{ display: none !important; }
   </style>
 </noscript>
 <script>document.documentElement.classList.add('js'); if (location.protocol === 'file:') document.documentElement.classList.add('file-protocol');</script>
@@ -27,7 +27,6 @@
 <body>
 
 <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
-<div class="cursor-glow" id="cursorGlow" aria-hidden="true"></div>
 
 <div id="asciiLanding" class="ascii-landing" role="dialog" aria-modal="true" aria-label="ASCII intro">
   <pre class="bg-ascii" id="bgAscii" aria-hidden="true"></pre>
@@ -205,7 +204,20 @@
     var target = document.getElementById('about') || document.getElementById('hero');
     if (target) {
       setTimeout(function () {
-        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        var top = target.getBoundingClientRect().top + window.scrollY;
+        var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (reduce) {
+          window.scrollTo({ top: top, behavior: 'instant' });
+          return;
+        }
+        var startY = window.scrollY;
+        window.scrollTo({ top: top, behavior: 'smooth' });
+        /* Smooth scroll can be dropped while the field boots; land there anyway. */
+        setTimeout(function () {
+          if (Math.abs(window.scrollY - startY) < 2) {
+            window.scrollTo({ top: top, behavior: 'instant' });
+          }
+        }, 320);
       }, 60);
     }
     try { history.replaceState(null, '', '#about'); } catch (e) {}
@@ -236,17 +248,6 @@
   }, 6000);
 })();
 </script>
-
-<aside class="scroll-rail" id="scrollRail" aria-label="Section progress">
-  <div class="rail-track" id="railTrack">
-    <a class="rail-tick" href="#hero" data-target="#hero" aria-label="Intro"><span class="rail-label mono">序</span><span class="rail-dot"></span></a>
-    <a class="rail-tick" href="#about" data-target="#about" aria-label="Whoami"><span class="rail-label mono">自己</span><span class="rail-dot"></span></a>
-    <a class="rail-tick" href="#projects" data-target="#projects" aria-label="Projects"><span class="rail-label mono">作品</span><span class="rail-dot"></span></a>
-    <a class="rail-tick" href="#stack" data-target="#stack" aria-label="Stack"><span class="rail-label mono">装備</span><span class="rail-dot"></span></a>
-    <a class="rail-tick" href="#contact" data-target="#contact" aria-label="Contact"><span class="rail-label mono">終</span><span class="rail-dot"></span></a>
-    <span class="rail-boulder" id="railBoulder" aria-hidden="true"></span>
-  </div>
-</aside>
 
 <nav id="top">
   <div class="wrap">
@@ -737,5 +738,6 @@
 <script src="js/vendor/anime.umd.min.js" defer></script>
 <script src="js/landing.js" defer></script>
 <script src="js/main.js" defer></script>
+<script src="js/field.js" defer></script>
 </body>
 </html>

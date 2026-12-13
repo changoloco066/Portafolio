@@ -73,6 +73,15 @@
     return x * x * (3 - 2 * x);
   }
 
+  function setLandingLoading(t, done) {
+    const fill = document.getElementById('llFill');
+    const pct = document.getElementById('llPct');
+    const tag = document.getElementById('llTag');
+    if (fill) fill.style.width = Math.round(t * 100) + '%';
+    if (pct) pct.textContent = String(Math.round(t * 100)).padStart(2, '0') + '%';
+    if (done && tag) tag.textContent = 'ACCESS GRANTED';
+  }
+
   function revealInstant() {
     scrambleRun++;
     cancelAnimationFrame(scrambleRAF);
@@ -82,6 +91,7 @@
     }
     if (canvas) canvas.style.opacity = '1';
     root.classList.remove('is-scrambling');
+    setLandingLoading(1, true);
   }
 
   function revealAfterScramble(token) {
@@ -89,6 +99,7 @@
     if (scrambleCanvas) scrambleCanvas.style.opacity = '0';
     if (canvas) canvas.style.opacity = '1';
     root.classList.remove('is-scrambling');
+    setLandingLoading(1, true);
     setTimeout(function () {
       if (token === scrambleRun && scrambleCanvas) scrambleCanvas.classList.remove('is-active');
     }, 500);
@@ -212,6 +223,7 @@
       function frame(now) {
         if (token !== scrambleRun) return;
         const t = Math.min(1, (now - start) / (total * 1000));
+        setLandingLoading(t, false);
         if (now - last < 33) {
           scrambleRAF = requestAnimationFrame(frame);
           return;

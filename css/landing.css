@@ -18,11 +18,8 @@
 }
 #asciiLanding.is-leaving{opacity:0;pointer-events:none;}
 #asciiLanding[hidden]{display:none;}
-#asciiLanding html.landing-open,
 body.landing-open{overflow:hidden;}
-#asciiLanding html.landing-open .scroll-progress,
-html.landing-open .cursor-glow{display:none;}
-
+html.landing-open .scroll-progress{display:none;}
 
   #asciiLanding :root{
     --ink:#07090A;

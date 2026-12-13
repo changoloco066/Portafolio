@@ -337,24 +337,13 @@ if (navToggle && navMenu) {
 }
 
 /* ------------------------------------------------------------
-   scroll UI: progress, rail, active chapter, parallax
+   scroll UI: progress, active chapter, parallax
    ------------------------------------------------------------ */
 const progressBar = $('#scrollProgress');
-const railTrack = $('#railTrack');
-const railBoulder = $('#railBoulder');
-const railTicks = $$('.rail-tick');
 const sections = $$('header[id], section[id], footer[id]');
 const parallaxEls = $$('[data-parallax]');
-let railTravel = 0;
 
 if (prefersReduced && progressBar) progressBar.style.display = 'none';
-
-function measureRail() {
-  if (!railTrack || !railBoulder) return;
-  const trackH = railTrack.getBoundingClientRect().height;
-  const boulderH = railBoulder.getBoundingClientRect().height || 11;
-  railTravel = Math.max(0, trackH - boulderH - 12);
-}
 
 function getScrollProgress() {
   const max = document.documentElement.scrollHeight - window.innerHeight;
@@ -378,20 +367,12 @@ function updateScrollUI() {
 
   if (progressBar) progressBar.style.transform = `scaleX(${p})`;
 
-  if (railBoulder && !prefersReduced) {
-    railBoulder.style.transform =
-      `translateY(${(p * railTravel).toFixed(1)}px) rotate(${(p * 540).toFixed(1)}deg)`;
-  }
-
   const mid = window.scrollY + window.innerHeight * .45;
   let activeId = sections.length ? sections[0].id : '';
   sections.forEach(sec => {
     if (docTop(sec) <= mid) activeId = sec.id;
   });
 
-  railTicks.forEach(tick => {
-    tick.classList.toggle('active', tick.dataset.target === '#' + activeId);
-  });
   $$('.navlinks a').forEach(a => {
     a.classList.toggle('active', a.getAttribute('href') === '#' + activeId);
   });
@@ -410,47 +391,19 @@ function onScroll() {
 
 window.addEventListener('scroll', onScroll, { passive: true });
 window.addEventListener('resize', () => {
-  measureRail();
   updateScrollUI();
   updateParallax();
 });
 
-measureRail();
 updateScrollUI();
 updateParallax();
 window.addEventListener('load', () => {
-  measureRail();
   updateScrollUI();
   updateParallax();
 });
 setTimeout(() => {
-  measureRail();
   updateScrollUI();
 }, 600);
-
-/* ------------------------------------------------------------
-   cursor light
-   ------------------------------------------------------------ */
-const cursorGlow = $('#cursorGlow');
-if (cursorGlow && finePointer && !prefersReduced) {
-  let tx = window.innerWidth / 2;
-  let ty = window.innerHeight / 2;
-  let x = tx;
-  let y = ty;
-
-  window.addEventListener('pointermove', (e) => {
-    tx = e.clientX;
-    ty = e.clientY;
-    cursorGlow.style.opacity = '1';
-  }, { passive: true });
-
-  (function loop() {
-    x += (tx - x) * .075;
-    y += (ty - y) * .075;
-    cursorGlow.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
-    requestAnimationFrame(loop);
-  })();
-}
 
 /* ------------------------------------------------------------
    project cards: spotlight + magnetic buttons + tiny toys
@@ -520,11 +473,4 @@ if (!prefersReduced && animeLib) {
   }
 }
 
-/* ------------------------------------------------------------
-   rail clicks — let the browser smooth-scroll, then sync
-   ------------------------------------------------------------ */
-railTicks.forEach(tick => {
-  tick.addEventListener('click', () => {
-    setTimeout(updateScrollUI, 500);
-  });
-});
+

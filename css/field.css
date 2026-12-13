@@ -1,0 +1,225 @@
+/* ============================================================
+   ASCII field prototype — scoped to .field-* and field-on
+   ?field=1  ·  panel with ?debug=1
+   ============================================================ */
+:root{
+  --field-ink:#00F0FF;
+  --field-dim:rgba(0,240,255,.14);
+  --field-accent:#F2FF00;
+  --field-hot:#FF2E88;
+  --field-opacity:.16;
+}
+html.palette-dedsec{
+  --amber:#F2FF00;
+  --amber-dim:#B8C400;
+  --teal:#00F0FF;
+  --vermilion:#FF2E88;
+  --phosphor:#F2FF00;
+}
+html.palette-site{
+  --field-ink:#5FB3B3;
+  --field-dim:rgba(95,179,179,.14);
+  --field-accent:#E8A33D;
+  --field-hot:#C4442E;
+}
+
+.field-host{
+  position:fixed;
+  inset:0;
+  z-index:0;
+  overflow:hidden;
+  pointer-events:none;
+  opacity:var(--field-opacity,.16);
+  transition:opacity .4s ease;
+}
+.field-host canvas{
+  display:block;
+  width:100%;
+  height:100%;
+}
+#landingFieldHost{
+  position:absolute;
+  z-index:0;
+}
+.field-on .bg-ascii{display:none !important;}
+html.field-on{scrollbar-width:none;-ms-overflow-style:none;}
+html.field-on::-webkit-scrollbar{width:0;height:0;}
+
+/* ---------- glitch ---------- */
+.field-host.is-glitch canvas{
+  animation:field-glitch .16s steps(2) 1;
+}
+@keyframes field-glitch{
+  0%{transform:translate3d(0,0,0)}
+  20%{transform:translate3d(-6px,2px,0)}
+  40%{transform:translate3d(5px,-3px,0)}
+  60%{transform:translate3d(-3px,1px,0)}
+  100%{transform:translate3d(0,0,0)}
+}
+
+/* ---------- HUD ---------- */
+.field-hud{
+  position:fixed;
+  left:0;
+  right:0;
+  bottom:0;
+  z-index:80;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  padding:6px 14px;
+  border-top:1px solid var(--field-dim);
+  background:linear-gradient(180deg, rgba(5,6,5,.1), rgba(5,6,5,.88));
+  color:var(--field-ink);
+  font-family:var(--mono);
+  font-size:9px;
+  line-height:1.4;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  pointer-events:none;
+  white-space:nowrap;
+  overflow:hidden;
+}
+.field-hud[hidden]{display:none;}
+html.landing-open .field-hud{display:none;}
+.fh-group{display:flex;align-items:center;gap:7px;min-width:0;}
+.fh-group + .fh-group{border-left:1px solid var(--field-dim);padding-left:14px;}
+.fh-acid{color:var(--field-accent);}
+.fh-cyan{color:var(--field-ink);}
+.fh-magenta{color:var(--field-hot);}
+.fh-dot{width:5px;height:5px;border-radius:50%;background:var(--field-accent);box-shadow:0 0 7px var(--field-accent);}
+.fh-rec{color:var(--field-hot);animation:fh-rec 1.2s step-end infinite;}
+@keyframes fh-rec{50%{opacity:.15;}}
+.fh-sig{color:var(--field-accent);letter-spacing:.03em;}
+#fhBar{color:var(--field-accent);}
+#fhPct{color:var(--field-ink);}
+
+/* ---------- decrypt ---------- */
+.field-decrypt{
+  position:fixed;
+  top:78px;
+  left:50%;
+  transform:translateX(-50%);
+  z-index:9600;
+  padding:5px 12px;
+  border:1px solid var(--field-dim);
+  background:rgba(5,6,5,.82);
+  color:var(--field-ink);
+  font-family:var(--mono);
+  font-size:10px;
+  line-height:1.4;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  white-space:nowrap;
+  opacity:0;
+  pointer-events:none;
+  transition:opacity .16s ease;
+}
+.field-decrypt.is-on{opacity:1;}
+.field-decrypt .fd-tag{color:var(--field-hot);}
+html.landing-open .field-decrypt{display:none;}
+
+/* ---------- landing loading ---------- */
+.landing-loading{
+  position:absolute;
+  left:50%;
+  bottom:clamp(86px,13vh,120px);
+  transform:translateX(-50%);
+  z-index:60;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  font-family:var(--mono);
+  font-size:10px;
+  line-height:1;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:var(--field-ink);
+  opacity:0;
+  pointer-events:none;
+  transition:opacity .3s ease;
+}
+.landing-loading.is-visible{opacity:1;}
+.landing-loading.is-done .ll-tag{color:var(--field-accent);}
+.ll-tag{color:var(--field-hot);}
+.ll-bar{
+  display:block;
+  width:min(220px,30vw);
+  height:9px;
+  border:1px solid var(--field-dim);
+  background:rgba(0,0,0,.45);
+}
+.ll-bar span{
+  display:block;
+  width:0;
+  height:100%;
+  background:var(--field-accent);
+  box-shadow:0 0 8px var(--field-accent);
+}
+.ll-pct{min-width:30px;color:var(--field-accent);}
+
+/* ---------- debug panel ---------- */
+.field-panel{
+  position:fixed;
+  left:14px;
+  bottom:44px;
+  z-index:9700;
+  width:252px;
+  padding:11px 12px 10px;
+  border:1px solid var(--field-dim);
+  background:rgba(5,6,5,.93);
+  box-shadow:0 18px 50px rgba(0,0,0,.65);
+  color:var(--field-ink);
+  font-family:var(--mono);
+  font-size:9.5px;
+  line-height:1.5;
+  letter-spacing:.04em;
+  backdrop-filter:blur(5px);
+}
+.field-panel[hidden]{display:none;}
+.fp-head{display:flex;align-items:center;gap:7px;margin-bottom:8px;padding-bottom:7px;border-bottom:1px solid var(--field-dim);text-transform:uppercase;letter-spacing:.1em;}
+.fp-fps{margin-left:auto;color:var(--field-accent);}
+.field-panel label{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:5px 0;text-transform:uppercase;letter-spacing:.08em;color:rgba(0,240,255,.78);}
+.field-panel select{
+  width:132px;
+  padding:2px 4px;
+  border:1px solid var(--field-dim);
+  background:#050605;
+  color:var(--field-ink);
+  font-family:var(--mono);
+  font-size:9.5px;
+  outline:none;
+}
+.field-panel input[type="range"]{
+  width:126px;
+  accent-color:var(--field-accent);
+}
+.field-panel .fp-check{justify-content:flex-start;gap:7px;color:var(--field-ink);}
+.field-panel .fp-check input{accent-color:var(--field-hot);}
+.fp-hint{margin:8px 0 0;padding-top:7px;border-top:1px solid var(--field-dim);color:rgba(138,148,144,.6);font-size:8.5px;letter-spacing:.08em;}
+
+/* ---------- responsive ---------- */
+@media (max-width:900px){
+  .field-hud{font-size:8px;gap:8px;padding:5px 10px;}
+  .fh-group:nth-child(2){display:none;}
+  .fh-group + .fh-group{border-left:0;padding-left:0;}
+  .field-panel{width:230px;bottom:40px;}
+  .field-decrypt{top:66px;font-size:9px;}
+  .landing-loading{bottom:70px;font-size:9px;}
+  .ll-bar{width:min(160px,38vw);}
+}
+@media (max-width:600px){
+  .fh-group:first-child .fh-cyan,
+  #fhNet,
+  #fhCoord{display:none;}
+  .fh-group:last-child span:nth-child(2){display:none;}
+  .field-hud{font-size:7.5px;letter-spacing:.04em;}
+  .field-panel{left:8px;right:8px;width:auto;bottom:36px;}
+  .field-panel select{width:120px;}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .field-host.is-glitch canvas{animation:none;}
+  .fh-rec{animation:none;}
+}
