@@ -318,6 +318,8 @@ html.landing-open .cursor-glow{display:none;}
     min-height:0;
     max-width:100%;
     max-height:none;
+    -webkit-mask-image:radial-gradient(ellipse 86% 94% at 50% 50%, #000 0 78%, transparent 100%);
+    mask-image:radial-gradient(ellipse 86% 94% at 50% 50%, #000 0 78%, transparent 100%);
   }
   #asciiLanding .ascii{
     position:relative;

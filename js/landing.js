@@ -115,7 +115,7 @@
         const im = new Image();
         im.onload = function () { resolve(im); };
         im.onerror = function () { resolve(null); };
-        im.src = 'src/img/wave-color.png';
+        im.src = 'src/img/wave.png';
       });
     } catch (err) {
       sourceImg = null;
@@ -184,12 +184,12 @@
               const g = image.data[i + 1];
               const b = image.data[i + 2];
               const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-              let ci = Math.floor((1 - lum) * (ramp.length - 1));
-              ci = Math.max(1, Math.min(ramp.length - 1, ci));
+              let ci = Math.floor(lum * (ramp.length - 1));
+              ci = Math.max(0, Math.min(ramp.length - 1, ci));
               const d = Math.hypot(px - centerX, py - centerY) / maxDist;
               targets[y * cols + x] = {
                 ch: ramp[ci],
-                color: 'rgb(232,163,61)',
+                color: 'rgb(' + r + ',' + g + ',' + b + ')',
                 delay: (.3 + d * 1.15 + Math.random() * .3) / 2.4
               };
               count++;
@@ -291,13 +291,12 @@
     }
     const engine = await import('./vendor/asciify-engine.js');
     if (stopLive) stopLive();
-    stopLive = await engine.asciify('src/img/wave-color.png', canvas, {
+    stopLive = await engine.asciify('src/img/wave.png', canvas, {
       fontSize: 16,
       options: {
         charset: ' .:-=+*#%@',
-        colorMode: 'accent',
-        accentColor: '#E8A33D',
-        invert: true,
+        colorMode: 'fullcolor',
+        invert: false,
         hoverEffect: 'trail',
         hoverStrength: .4,
         animationStyle: 'none'
