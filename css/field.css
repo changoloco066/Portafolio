@@ -3,17 +3,17 @@
    ?field=1  ·  panel with ?debug=1
    ============================================================ */
 :root{
-  --field-ink:#00F0FF;
-  --field-dim:rgba(0,240,255,.14);
+  --field-ink:#CFC8B8;
+  --field-dim:rgba(237,230,214,.14);
   --field-accent:#F2FF00;
-  --field-hot:#FF2E88;
+  --field-hot:#F2FF00;
   --field-opacity:.16;
 }
 html.palette-dedsec{
   --amber:#F2FF00;
   --amber-dim:#B8C400;
-  --teal:#00F0FF;
-  --vermilion:#FF2E88;
+  --teal:#CFC8B8;
+  --vermilion:#B8C400;
   --phosphor:#F2FF00;
 }
 html.palette-site{
@@ -66,12 +66,12 @@ html.field-on::-webkit-scrollbar{width:0;height:0;}
   gap:16px;
   padding:6px 14px;
   border-top:1px solid var(--field-dim);
-  background:linear-gradient(180deg, rgba(5,6,5,.1), rgba(5,6,5,.88));
+  background:var(--ink);
   color:var(--field-ink);
   font-family:var(--mono);
-  font-size:9px;
+  font-size:11px;
   line-height:1.4;
-  letter-spacing:.08em;
+  letter-spacing:.06em;
   text-transform:uppercase;
   pointer-events:none;
   white-space:nowrap;
@@ -137,7 +137,7 @@ html.intro-visible .field-decrypt{display:none;}
 .field-panel[hidden]{display:none;}
 .fp-head{display:flex;align-items:center;gap:7px;margin-bottom:8px;padding-bottom:7px;border-bottom:1px solid var(--field-dim);text-transform:uppercase;letter-spacing:.1em;}
 .fp-fps{margin-left:auto;color:var(--field-accent);}
-.field-panel label{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:5px 0;text-transform:uppercase;letter-spacing:.08em;color:rgba(0,240,255,.78);}
+.field-panel label{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:5px 0;text-transform:uppercase;letter-spacing:.08em;color:rgba(237,230,214,.78);}
 .field-panel select{
   width:132px;
   padding:2px 4px;
@@ -158,7 +158,7 @@ html.intro-visible .field-decrypt{display:none;}
 
 /* ---------- responsive ---------- */
 @media (max-width:900px){
-  .field-hud{font-size:8px;gap:8px;padding:5px 10px;}
+  .field-hud{font-size:10px;gap:8px;padding:5px 10px;}
   .fh-group:nth-child(2){display:none;}
   .fh-group + .fh-group{border-left:0;padding-left:0;}
   .field-panel{width:230px;bottom:40px;}
@@ -169,7 +169,7 @@ html.intro-visible .field-decrypt{display:none;}
   #fhNet,
   #fhCoord{display:none;}
   .fh-group:last-child span:nth-child(2){display:none;}
-  .field-hud{font-size:7.5px;letter-spacing:.04em;}
+  .field-hud{font-size:10px;letter-spacing:.04em;}
   .field-panel{left:8px;right:8px;width:auto;bottom:36px;}
   .field-panel select{width:120px;}
 }

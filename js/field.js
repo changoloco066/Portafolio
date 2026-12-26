@@ -29,11 +29,11 @@
 
   const PALETTES = {
     dedsec: {
-      ink: '#00F0FF',
-      dim: 'rgba(0,240,255,.13)',
+      ink: '#CFC8B8',
+      dim: 'rgba(237,230,214,.13)',
       accent: '#F2FF00',
-      hot: '#FF2E88',
-      kit: '#00F0FF'
+      hot: '#F2FF00',
+      kit: '#CFC8B8'
     },
     site: {
       ink: '#5FB3B3',
