@@ -96,7 +96,6 @@
       <div class="navlinks" id="navMenu">
         <a href="#about">whoami</a><span>/</span>
         <a href="#projects">projects</a><span>/</span>
-        <a href="#stack">stack</a><span>/</span>
         <a href="#contact">contact</a>
       </div>
     </div>
@@ -111,9 +110,8 @@
       <span class="term-live mono"><span class="live-dot"></span>live</span>
     </div>
     <div class="hero-body">
-      <div class="hero-art" data-parallax="0.04" aria-hidden="true">
-        <div class="hero-art-halo"></div>
-        <div class="ink ink--vagabond"></div>
+      <div class="hero-art" aria-hidden="true">
+        <canvas id="vagabondArt"></canvas>
       </div>
 
       <div class="hero-copy">
@@ -155,14 +153,14 @@
   <div class="wrap">
     <div class="section-head reveal">
       <span class="idx mono">02</span>
-      <h2>whoami</h2>
-      <span class="head-line" aria-hidden="true"></span>
       <span class="jp" aria-hidden="true">自己</span>
+      <h2>whoami</h2>
+      <canvas class="ascii-title" data-text="WHOAMI" aria-hidden="true"></canvas>
     </div>
 
     <div class="neofetch reveal">
       <div class="avatar-frame">
-        <img src="src/img/duke-avatar.webp" alt="Duke, the Java mascot" width="120" height="145">
+        <canvas id="dukeAvatar" role="img" aria-label="Duke, the Java mascot, drawn in code"></canvas>
       </div>
       <div class="neofetch-info mono">
         <p class="nf-header"><span class="prompt">josue</span><span class="cmt">@</span><span class="prompt">saltillo</span></p>
@@ -171,7 +169,9 @@
         <p><span class="nf-key">Host:</span> Instituto Tecnológico de Saltillo</p>
         <p><span class="nf-key">Kernel:</span> Formal Languages &amp; Automata Theory</p>
         <p><span class="nf-key">Shell:</span> curiosity.sh</p>
-        <p><span class="nf-key">Languages:</span> Java, Python, JS/TS, C++ (learning)</p>
+        <p><span class="nf-key">Languages:</span> Java, Python, C++ (learning)</p>
+        <p><span class="nf-key">Infra:</span> Linux, self-hosting, DNS, VPN, PM2</p>
+        <p><span class="nf-key">Into:</span> compilers, automata, embedded, Android</p>
         <p><span class="nf-key">Toys:</span> Raspberry Pi · ESP32-S3 · Flipper Zero
           <span class="flipper-badge" id="flipperIcon" aria-hidden="true">
             <svg viewBox="0 0 40 26" width="30" height="20">
@@ -191,7 +191,8 @@
       </div>
       <div class="neofetch-note mono" aria-hidden="true">
         <span class="note-line">// still compiling</span>
-        <span class="note-line dim">exit code 0</span>
+        <span class="note-line">// no percentages,</span>
+        <span class="note-line">// just things I use</span>
       </div>
     </div>
 
@@ -215,9 +216,9 @@
   <div class="wrap">
     <div class="section-head reveal">
       <span class="idx mono">03</span>
-      <h2>Projects</h2>
-      <span class="head-line" aria-hidden="true"></span>
       <span class="jp" aria-hidden="true">作品</span>
+      <h2>projects</h2>
+      <canvas class="ascii-title" data-text="PROJECTS" aria-hidden="true"></canvas>
     </div>
 
     <div class="projects">
@@ -247,11 +248,13 @@
           <p>Spanish spell-checker and grammar corrector, desktop app in Java/Swing. Custom lexer,
           HashSet-based dictionary, Damerau-Levenshtein suggestions and accent checking via LanguageTool.
           Extensible rule engine and a Swing GUI with real-time wavy underlines, tooltips, and .txt/.pdf import.
+          The same engine is also a Spring Boot REST API, <code>POST /api/analyze</code>, decoupled from the desktop app.
           <span class="mono muted-note">— named after Java's own mascot, minus the trademark lawsuit.</span></p>
           <div class="stack">
-            <span>Java 21</span><span>Swing</span><span>FlatLaf</span><span>LanguageTool</span><span>Custom lexer</span>
+            <span>Java 21</span><span>Swing</span><span>FlatLaf</span><span>LanguageTool</span><span>Custom lexer</span><span>Spring Boot</span>
           </div>
           <a class="card-link" href="https://github.com/changoloco066/DukeQuill" target="_blank" rel="noopener">github.com/changoloco066/DukeQuill <span>→</span></a>
+          <a class="card-link" href="https://github.com/changoloco066/dukequill-api" target="_blank" rel="noopener">github.com/changoloco066/dukequill-api <span>→</span></a>
         </div>
         <div class="card-visual">
           <svg class="diagram diagram--duke" viewBox="0 0 380 180" aria-hidden="true">
@@ -279,12 +282,6 @@
             <path class="wave" d="M64 152 q 4 4 8 0 t 8 0 t 8 0 t 8 0"/>
             <text class="label" x="366" y="148" text-anchor="end">2 suggestions</text>
           </svg>
-        </div>
-        <span class="card-index mono" aria-hidden="true">01</span>
-      </article>
-
-      <article class="card reveal">
-        <div class="card-visual card-visual--top">
           <svg class="diagram" viewBox="0 0 380 150" aria-hidden="true">
             <path class="flow" d="M92 48 H126"/>
             <path class="flow" d="M276 48 H310"/>
@@ -302,19 +299,7 @@
             <text class="label" x="195" y="120" text-anchor="middle">json · 200 ok</text>
           </svg>
         </div>
-        <div class="card-body">
-          <div class="card-top">
-            <h3>dukequill-api</h3>
-            <span class="status shipped">shipped</span>
-          </div>
-          <p>Spring Boot REST API exposing the same DukeQuill logic via <code>POST /api/analyze</code>,
-          decoupling the correction engine from the desktop interface.</p>
-          <div class="stack">
-            <span>Java</span><span>Spring Boot</span><span>REST</span>
-          </div>
-          <a class="card-link" href="https://github.com/changoloco066/dukequill-api" target="_blank" rel="noopener">github.com/changoloco066/dukequill-api <span>→</span></a>
-        </div>
-        <span class="card-index mono" aria-hidden="true">02</span>
+        <span class="card-index mono" aria-hidden="true">01</span>
       </article>
 
       <article class="card card--taeisheauton reveal">
@@ -351,7 +336,7 @@
           </div>
           <a class="card-link" href="https://github.com/changoloco066/TaEisHeauton" target="_blank" rel="noopener">github.com/changoloco066/TaEisHeauton <span>→</span></a>
         </div>
-        <span class="card-index mono" aria-hidden="true">03</span>
+        <span class="card-index mono" aria-hidden="true">02</span>
       </article>
 
       <article class="card reveal">
@@ -389,163 +374,30 @@
           </div>
           <a class="card-link" href="https://github.com/changoloco066/MP3" target="_blank" rel="noopener">github.com/changoloco066/MP3 <span>→</span></a>
         </div>
-        <span class="card-index mono" aria-hidden="true">04</span>
-      </article>
-
-      <article class="card reveal">
-        <div class="card-visual card-visual--top">
-          <svg class="diagram" viewBox="0 0 380 160" aria-hidden="true">
-            <g class="grid">
-              <rect class="cell" x="28" y="24" width="30" height="24" rx="2"/>
-              <rect class="cell" x="60" y="24" width="30" height="24" rx="2"/>
-              <rect class="cell" x="92" y="24" width="30" height="24" rx="2"/>
-              <rect class="cell" x="124" y="24" width="30" height="24" rx="2"/>
-              <rect class="cell" x="156" y="24" width="30" height="24" rx="2"/>
-              <rect class="cell" x="188" y="24" width="30" height="24" rx="2"/>
-              <rect class="cell" x="220" y="24" width="30" height="24" rx="2"/>
-              <rect class="cell cell-on" x="252" y="24" width="30" height="24" rx="2" style="animation-delay:.7s"/>
-              <rect class="cell" x="28" y="50" width="30" height="24" rx="2"/>
-              <rect class="cell" x="60" y="50" width="30" height="24" rx="2"/>
-              <rect class="cell" x="92" y="50" width="30" height="24" rx="2"/>
-              <rect class="cell" x="124" y="50" width="30" height="24" rx="2"/>
-              <rect class="cell" x="156" y="50" width="30" height="24" rx="2"/>
-              <rect class="cell cell-on" x="188" y="50" width="30" height="24" rx="2" style="animation-delay:.5s"/>
-              <rect class="cell cell-on" x="220" y="50" width="30" height="24" rx="2" style="animation-delay:.6s"/>
-              <rect class="cell" x="252" y="50" width="30" height="24" rx="2"/>
-              <rect class="cell" x="28" y="76" width="30" height="24" rx="2"/>
-              <rect class="cell" x="60" y="76" width="30" height="24" rx="2"/>
-              <rect class="cell" x="92" y="76" width="30" height="24" rx="2"/>
-              <rect class="cell cell-on" x="124" y="76" width="30" height="24" rx="2" style="animation-delay:.3s"/>
-              <rect class="cell cell-on" x="156" y="76" width="30" height="24" rx="2" style="animation-delay:.4s"/>
-              <rect class="cell" x="188" y="76" width="30" height="24" rx="2"/>
-              <rect class="cell" x="220" y="76" width="30" height="24" rx="2"/>
-              <rect class="cell" x="252" y="76" width="30" height="24" rx="2"/>
-              <rect class="cell cell-on" x="28" y="102" width="30" height="24" rx="2" style="animation-delay:.0s"/>
-              <rect class="cell cell-on" x="60" y="102" width="30" height="24" rx="2" style="animation-delay:.1s"/>
-              <rect class="cell cell-on" x="92" y="102" width="30" height="24" rx="2" style="animation-delay:.2s"/>
-              <rect class="cell" x="124" y="102" width="30" height="24" rx="2"/>
-              <rect class="cell" x="156" y="102" width="30" height="24" rx="2"/>
-              <rect class="cell" x="188" y="102" width="30" height="24" rx="2"/>
-              <rect class="cell" x="220" y="102" width="30" height="24" rx="2"/>
-              <rect class="cell" x="252" y="102" width="30" height="24" rx="2"/>
-            </g>
-            <path class="flow flow-accent" d="M43 114 H107 V88 H171 V62 H235 H267 V36"/>
-            <text class="label label-strong" x="300" y="44">DP</text>
-            <text class="label" x="300" y="60">O(n·m)</text>
-            <text class="label" x="300" y="82">memo</text>
-            <rect class="cell cell-on" x="300" y="90" width="10" height="8" rx="1"/>
-            <text class="label" x="318" y="98">path</text>
-            <text class="label" x="28" y="144">grid · 8 × 4</text>
-            <text class="label" x="28" y="156">two pointers · sliding window</text>
-          </svg>
-        </div>
-        <div class="card-body">
-          <div class="card-top">
-            <h3>LeetCode Solutions</h3>
-            <span class="status shipped">active</span>
-          </div>
-          <p>Java solutions repository organized by difficulty, with READMEs written as study notes.
-          Covers Two Sum, Sliding Window, palindromes, Roman to Integer, Regular Expression Matching,
-          Container With Most Water and more — where I learned dynamic programming and memoization from scratch.</p>
-          <div class="stack">
-            <span>Java</span><span>Data structures</span>
-          </div>
-          <a class="card-link" href="https://github.com/changoloco066/leetcode" target="_blank" rel="noopener">github.com/changoloco066/leetcode <span>→</span></a>
-        </div>
-        <span class="card-index mono" aria-hidden="true">05</span>
-      </article>
-
-      <article class="card card--wide reveal">
-        <div class="card-body">
-          <div class="card-top">
-            <div class="card-title-wrap">
-              <img class="card-icon" src="src/img/tux.webp" alt="" width="38" height="44">
-              <h3>Homelab</h3>
-            </div>
-            <span class="status shipped">in production</span>
-          </div>
-          <p>Raspberry Pi running as a DNS server (Pi-hole), VPN, and private hosting environment for
-          personal projects. A space to experiment with infrastructure without relying on a third party.</p>
-          <div class="stack">
-            <span>Pi-hole</span><span>VPN</span><span>PM2</span><span>Self-hosted</span><span>Linux</span>
-          </div>
-        </div>
-        <div class="card-visual">
-          <svg class="diagram diagram--homelab" viewBox="0 0 520 220" aria-hidden="true">
-            <path class="flow" d="M220 84 V46 H150"/>
-            <path class="flow" d="M300 84 V46 H370"/>
-            <path class="flow" d="M220 136 V174 H150"/>
-            <path class="flow" d="M300 136 V174 H370"/>
-            <rect class="node" x="30" y="24" width="120" height="44" rx="5"/>
-            <text class="label label-strong" x="90" y="42" text-anchor="middle">PI-HOLE</text>
-            <text class="label" x="90" y="58" text-anchor="middle">dns</text>
-            <rect class="node" x="370" y="24" width="120" height="44" rx="5"/>
-            <text class="label label-strong" x="430" y="42" text-anchor="middle">WIREGUARD</text>
-            <text class="label" x="430" y="58" text-anchor="middle">vpn</text>
-            <rect class="node" x="30" y="152" width="120" height="44" rx="5"/>
-            <text class="label label-strong" x="90" y="170" text-anchor="middle">PM2</text>
-            <text class="label" x="90" y="186" text-anchor="middle">processes</text>
-            <rect class="node" x="370" y="152" width="120" height="44" rx="5"/>
-            <text class="label label-strong" x="430" y="170" text-anchor="middle">STATIC</text>
-            <text class="label" x="430" y="186" text-anchor="middle">self-hosted</text>
-            <rect class="node node-accent" x="200" y="84" width="120" height="52" rx="6"/>
-            <text class="label label-strong" x="260" y="104" text-anchor="middle">RASPBERRY PI</text>
-            <text class="label" x="260" y="120" text-anchor="middle">debian / arm64</text>
-            <circle class="dot" cx="312" cy="94" r="2.5"/>
-            <text class="label" x="260" y="76" text-anchor="middle">24/7</text>
-          </svg>
-        </div>
-        <span class="card-index mono" aria-hidden="true">06</span>
+        <span class="card-index mono" aria-hidden="true">03</span>
       </article>
 
     </div>
+
+    <ul class="project-list reveal">
+      <li>
+        <h3>Homelab</h3>
+        <p>Raspberry Pi running Pi-hole DNS, a VPN and private hosting for my own projects, 24/7.</p>
+        <span class="status shipped">in production</span>
+      </li>
+      <li>
+        <h3><a href="https://github.com/changoloco066/leetcode" target="_blank" rel="noopener">LeetCode Solutions →</a></h3>
+        <p>Java solutions with READMEs written as study notes. Where I learned dynamic programming from scratch.</p>
+        <span class="status shipped">active</span>
+      </li>
+    </ul>
   </div>
 </section>
 
-<div class="ink-divider" id="dragonDivider" data-parallax="0.08" aria-hidden="true">
-  <div class="ink ink--dragon"></div>
+<div class="ink-divider" id="dragonDivider" aria-hidden="true">
+  <canvas id="dragonArt"></canvas>
 </div>
 
-<section id="stack">
-  <div class="wrap">
-    <div class="section-head reveal">
-      <span class="idx mono">04</span>
-      <h2>Stack</h2>
-      <span class="head-line" aria-hidden="true"></span>
-      <span class="jp" aria-hidden="true">装備</span>
-    </div>
-    <div class="skills-grid reveal">
-      <div class="skill-group">
-        <span class="mono label">Languages</span>
-        <ul>
-          <li>Java</li>
-          <li>C++ (learning)</li>
-          <li>JavaScript / TypeScript</li>
-          <li>Python</li>
-        </ul>
-      </div>
-      <div class="skill-group">
-        <span class="mono label">Systems &amp; Infra</span>
-        <ul>
-          <li>Raspberry Pi / self-hosting</li>
-          <li>Networking, DNS, VPN</li>
-          <li>Linux</li>
-          <li>PM2</li>
-        </ul>
-      </div>
-      <div class="skill-group">
-        <span class="mono label">Areas of interest</span>
-        <ul>
-          <li>Automata &amp; formal languages</li>
-          <li>Compilers / lexers / parsers</li>
-          <li>Embedded (ESP32, Flipper Zero)</li>
-          <li>Android (Room, WorkManager)</li>
-        </ul>
-      </div>
-    </div>
-    <p class="stack-note mono">// no percentages. just things I actually use.</p>
-  </div>
-</section>
 </main>
 
 <footer id="contact">

@@ -97,8 +97,6 @@ function primeHero() {
   utils.set('.hero-copy .tagline', { opacity: 0, translateY: 12 });
   utils.set('.hero-links .btn', { opacity: 0, translateY: 12 });
   utils.set('.hero-meta', { opacity: 0 });
-  utils.set('.hero-art .ink', { opacity: 0, clipPath: 'inset(100% 0 0 0)' });
-  utils.set('.hero-art-halo', { opacity: 0 });
   utils.set('.hero-stamp', { opacity: 0, translateY: 10 });
   utils.set('.hero-scroll', { opacity: 0 });
 }
@@ -149,23 +147,6 @@ function playHeroEntrance() {
     ease: 'outQuad'
   });
 
-  animate('.hero-art .ink', {
-    opacity: [0, .92],
-    clipPath: ['inset(100% 0 0 0)', 'inset(0% 0 0 0)'],
-    scale: [1.06, 1],
-    duration: 1500,
-    delay: 120,
-    ease: 'outExpo'
-  });
-
-  animate('.hero-art-halo', {
-    opacity: [0, .55],
-    scale: [.82, 1.04],
-    duration: 1800,
-    delay: 320,
-    ease: 'outQuad'
-  });
-
   animate('.hero-stamp', {
     opacity: [0, 1],
     translateY: [10, 0],
@@ -202,8 +183,6 @@ watchHero();
    ------------------------------------------------------------ */
 const revealEls = $$('.reveal').filter(el => !el.classList.contains('card'));
 const cards = $$('.card');
-const skillsGrid = $('.skills-grid');
-const skillItems = $$('.skills-grid li');
 
 function revealElement(el) {
   if (!animeLib || prefersReduced) {
@@ -258,62 +237,13 @@ if (!prefersReduced && animeLib && hasIO) {
     if (projects) cardIO.observe(projects);
   }
 
-  if (skillsGrid && skillItems.length) {
-    utils.set(skillItems, { opacity: 0, translateX: -8 });
-    const skillIO = new IntersectionObserver((entries) => {
-      if (!entries.some(e => e.isIntersecting)) return;
-      skillIO.disconnect();
-      animate(skillItems, {
-        opacity: [0, 1],
-        translateX: [-8, 0],
-        duration: 520,
-        delay: stagger(45),
-        ease: 'outExpo',
-        onComplete: () => {
-          skillItems.forEach(li => {
-            li.style.opacity = '';
-            li.style.transform = '';
-          });
-        }
-      });
-    }, { threshold: .15 });
-    skillIO.observe(skillsGrid);
-  }
 } else {
   revealEls.forEach(showElement);
   cards.forEach(showElement);
 }
 
-/* section-head line draws in */
-if ('IntersectionObserver' in window) {
-  const headIO = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (!entry.isIntersecting) return;
-      entry.target.classList.add('in-view');
-      headIO.unobserve(entry.target);
-    });
-  }, { threshold: .2 });
-  $$('.section-head').forEach(el => headIO.observe(el));
-}
-
-/* section headings decode from glyphs when they come into view */
-if (!prefersReduced && animeLib && scrambleText && hasIO) {
-  const decodeIO = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (!entry.isIntersecting) return;
-      decodeIO.unobserve(entry.target);
-      animate(entry.target, {
-        innerHTML: scrambleText({ chars: '01<>{}[]=+*#%' }),
-        duration: 720,
-        ease: 'outExpo'
-      });
-    });
-  }, { threshold: .55 });
-  $$('.section-head h2').forEach(el => decodeIO.observe(el));
-}
-
 /* ------------------------------------------------------------
-   artwork reveals (Sisyphus + dragon)
+   artwork reveal (Sisyphus)
    ------------------------------------------------------------ */
 function setupArtReveal(el, target, toOpacity) {
   if (!el) return;
@@ -338,8 +268,7 @@ function setupArtReveal(el, target, toOpacity) {
   io.observe(target);
 }
 
-setupArtReveal($('.ink--sisyphus'), $('.card--taeisheauton'), .65);
-setupArtReveal($('.ink--dragon'), $('#dragonDivider'), .5);
+setupArtReveal($('.ink--sisyphus'), $('.card--taeisheauton'), .2);
 
 /* ------------------------------------------------------------
    nav: mobile menu + active section

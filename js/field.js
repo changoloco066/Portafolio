@@ -52,8 +52,7 @@
     { id: 'hero', label: 'PORTFOLIO', index: 1 },
     { id: 'about', label: 'WHOAMI', index: 2 },
     { id: 'projects', label: 'PROJECTS', index: 3 },
-    { id: 'stack', label: 'STACK', index: 4 },
-    { id: 'contact', label: 'CONTACT', index: 5 }
+    { id: 'contact', label: 'CONTACT', index: 4 }
   ];
 
   function palette() {
