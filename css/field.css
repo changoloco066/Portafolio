@@ -37,7 +37,6 @@ html.palette-site{
   width:100%;
   height:100%;
 }
-.field-on .bg-ascii{display:none !important;}
 html.field-on{scrollbar-width:none;-ms-overflow-style:none;}
 html.field-on::-webkit-scrollbar{width:0;height:0;}
 

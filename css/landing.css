@@ -10,7 +10,8 @@
   overflow:hidden;
   background:
     radial-gradient(ellipse 80% 55% at 50% -12%, rgba(232,163,61,.06), transparent 65%),
-    radial-gradient(ellipse 50% 60% at 78% 58%, rgba(95,179,179,.045), transparent 72%);
+    radial-gradient(ellipse 50% 60% at 78% 58%, rgba(95,179,179,.045), transparent 72%),
+    var(--ink);
   color:var(--parchment);
   font-family:var(--mono);
   -webkit-font-smoothing:antialiased;
@@ -28,7 +29,7 @@ html.intro-visible .scroll-progress{display:none;}
     --teal:#5FB3B3;
     --vermilion:#C4442E;
     --rule:#202523;
-    --dim:#8A9490;
+    --dim:#A3ABA7;
     --phosphor:#4CFF7A;
     --mono:'JetBrains Mono',ui-monospace,monospace;
     --serif:'Fraunces',Georgia,serif;
@@ -52,30 +53,15 @@ html.intro-visible .scroll-progress{display:none;}
   #asciiLanding a{color:inherit;text-decoration:none;}
   #asciiLanding button{font:inherit;}
 
-  /* ---------- full-screen ascii field ---------- */
-  #asciiLanding .bg-ascii{
+  /* ---------- code field with Duke ---------- */
+  #asciiLanding .duke-field{
     position:absolute;
-    inset:-2%;
+    inset:0;
     z-index:0;
-    width:104%;
-    height:104%;
-    margin:0;
-    font-family:var(--mono);
-    font-size:clamp(7px,.78vw,11px);
-    line-height:1;
-    white-space:pre;
-    overflow:hidden;
-    color:transparent;
-    background:linear-gradient(145deg, rgba(95,179,179,.30), rgba(232,163,61,.18) 54%, rgba(196,68,46,.12));
-    -webkit-background-clip:text;
-    background-clip:text;
-    opacity:.85;
+    display:block;
+    width:100%;
+    height:100%;
     pointer-events:none;
-    -webkit-mask-image:radial-gradient(ellipse at 50% 50%, transparent 0 32%, #000 72%);
-    mask-image:radial-gradient(ellipse at 50% 50%, transparent 0 32%, #000 72%);
-    animation:bg-drift 70s ease-in-out infinite alternate;
-    user-select:none;
-    will-change:transform;
   }
   #asciiLanding body::before{
     content:"";
@@ -100,6 +86,9 @@ html.intro-visible .scroll-progress{display:none;}
   #asciiLanding .terminal{
     position:relative;
     z-index:2;
+    /* styles.css gives every .terminal an opaque card look; it would hide Duke */
+    border:0;
+    background:none;
     height:100svh;
     min-height:100svh;
     display:flex;
@@ -112,7 +101,7 @@ html.intro-visible .scroll-progress{display:none;}
     justify-content:space-between;
     gap:16px;
     flex:none;
-    font-size:10px;
+    font-size:12px;
     letter-spacing:.06em;
     color:var(--dim);
   }
@@ -141,7 +130,7 @@ html.intro-visible .scroll-progress{display:none;}
     background:var(--amber);
     animation:blink 1s step-end infinite;
   }
-  #asciiLanding .status-right{flex:none;text-transform:uppercase;letter-spacing:.14em;font-size:9px;}
+  #asciiLanding .status-right{flex:none;text-transform:uppercase;letter-spacing:.14em;font-size:12px;}
   #asciiLanding .status-right .sep{color:var(--rule);}
   #asciiLanding .mode{color:var(--dim);}
   #asciiLanding .live-dot{
@@ -181,7 +170,7 @@ html.intro-visible .scroll-progress{display:none;}
   #asciiLanding .copy a{pointer-events:auto;}
   #asciiLanding .eyebrow{
     margin:0 0 20px;
-    font-size:10.5px;
+    font-size:12px;
     letter-spacing:.16em;
     text-transform:uppercase;
     color:var(--teal);
@@ -262,10 +251,10 @@ html.intro-visible .scroll-progress{display:none;}
     flex-wrap:wrap;
     gap:8px;
     margin:0;
-    font-size:9px;
+    font-size:12px;
     letter-spacing:.16em;
     text-transform:uppercase;
-    color:rgba(138,148,144,.58);
+    color:var(--dim);
   }
   #asciiLanding .meta .sep{color:var(--vermilion);}
 
@@ -275,12 +264,11 @@ html.intro-visible .scroll-progress{display:none;}
     z-index:1;
     display:flex;
     flex-direction:column;
-    align-items:center;
-    justify-content:center;
-    height:100%;
+    align-self:stretch;
     width:100%;
     min-width:0;
     min-height:0;
+    padding-left:38%;
   }
   #asciiLanding .art-stage{
     position:relative;
@@ -288,57 +276,14 @@ html.intro-visible .scroll-progress{display:none;}
     align-items:center;
     justify-content:center;
     flex:1;
-    width:100%;
-    height:100%;
     min-height:0;
-    max-height:100%;
   }
-  #asciiLanding .duke-bg{
-    position:absolute;
-    inset:0;
-    z-index:0;
-    display:block;
-    width:100%;
-    height:100%;
-    pointer-events:none;
-    -webkit-mask-image:radial-gradient(ellipse 28% 92% at 56% 50%, #000 0 42%, transparent 90%);
-    mask-image:radial-gradient(ellipse 28% 92% at 56% 50%, #000 0 42%, transparent 90%);
-  }
-  #asciiLanding .ascii-live{
-    position:relative;
-    z-index:1;
-    display:block;
-    width:auto;
-    height:auto;
-    max-width:100%;
-    max-height:100%;
-  }
-  #asciiLanding .ascii{
-    position:relative;
-    z-index:1;
-    margin:0;
-    font-family:var(--mono);
-    font-size:clamp(4px,min(.6vw,calc((100svh - 300px) / 72)),9px);
-    line-height:1;
-    white-space:pre;
-    color:transparent;
-    background:linear-gradient(160deg,#F7F0E0 0%,var(--amber) 46%,var(--amber-dim) 72%,var(--vermilion) 100%);
-    -webkit-background-clip:text;
-    background-clip:text;
-    opacity:.96;
-    -webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 7%,#000 100%);
-    mask-image:linear-gradient(90deg,transparent 0%,#000 7%,#000 100%);
-    user-select:none;
-  }
-  #asciiLanding .ascii-live[hidden],
-  #asciiLanding .ascii[hidden]{display:none !important;}
-
   /* ---------- bottom controls ---------- */
   #asciiLanding .controls{
     display:flex;
     align-items:center;
     gap:16px;
-    font-size:10px;
+    font-size:12px;
     letter-spacing:.04em;
   }
   #asciiLanding .controls button{
@@ -347,7 +292,7 @@ html.intro-visible .scroll-progress{display:none;}
     background:transparent;
     color:var(--dim);
     cursor:pointer;
-    font-size:10px;
+    font-size:12px;
     letter-spacing:.04em;
     transition:color .2s;
   }
@@ -357,59 +302,30 @@ html.intro-visible .scroll-progress{display:none;}
     margin-left:10px;
     padding-left:12px;
     border-left:1px solid var(--rule);
-    color:#4a544f;
-    font-size:9px;
+    color:var(--dim);
+    font-size:12px;
     letter-spacing:.12em;
     text-transform:uppercase;
   }
   #asciiLanding .hint{
-    color:#4a544f;
-    font-size:9px;
+    color:var(--dim);
+    font-size:12px;
     letter-spacing:.08em;
   }
   #asciiLanding .hint.is-error{color:var(--vermilion);}
 
-  /* ---------- full-screen scramble ---------- */
-  #asciiLanding .scramble{
-    position:fixed;
-    inset:0;
-    z-index:50;
-    display:block;
-    width:100%;
-    height:100%;
-    pointer-events:none;
-    opacity:0;
-    transition:opacity .45s ease;
-  }
-  #asciiLanding .scramble.is-active{opacity:1;}
-  #asciiLanding .copy, #asciiLanding .status, #asciiLanding .ascii, #asciiLanding .ascii-live{transition:opacity .55s ease;}
-  #asciiLanding .terminal.is-scrambling .copy,
-  #asciiLanding .terminal.is-scrambling .status,
-  #asciiLanding .terminal.is-scrambling .ascii,
-  #asciiLanding .terminal.is-scrambling .ascii-live{opacity:0;}
-
   @keyframes blink{50%{opacity:0;}}
   @keyframes pulse{0%,100%{opacity:.55;}50%{opacity:1;}}
-  @keyframes bg-drift{
-    from{transform:translate3d(-1.4%,-1%,0) scale(1.04);}
-    to{transform:translate3d(1.4%,1%,0) scale(1.04);}
-  }
   @keyframes rise{
     from{opacity:0;transform:translateY(16px);}
     to{opacity:1;transform:none;}
   }
-  @keyframes art-in{
-    from{opacity:0;clip-path:inset(100% 0 0 0);transform:scale(1.03);}
-    to{opacity:1;clip-path:inset(0 0 0 0);transform:scale(1);}
-  }
-
   #asciiLanding .terminal.play .eyebrow{animation:rise .7s cubic-bezier(.16,1,.3,1) both .05s;}
   #asciiLanding .terminal.play h1{animation:rise .85s cubic-bezier(.16,1,.3,1) both .12s;}
   #asciiLanding .terminal.play .ode{animation:rise .8s cubic-bezier(.16,1,.3,1) both .32s;}
   #asciiLanding .terminal.play .sub{animation:rise .8s cubic-bezier(.16,1,.3,1) both .42s;}
   #asciiLanding .terminal.play .links{animation:rise .8s cubic-bezier(.16,1,.3,1) both .52s;}
   #asciiLanding .terminal.play .meta{animation:rise .8s cubic-bezier(.16,1,.3,1) both .62s;}
-  #asciiLanding .terminal.play .ascii{animation:art-in 1.35s cubic-bezier(.16,1,.3,1) both .1s;}
 
   @media (max-width:900px){
     #asciiLanding body{overflow:auto;}
@@ -434,6 +350,7 @@ html.intro-visible .scroll-progress{display:none;}
       order:1;
       height:auto;
       width:100%;
+      padding-left:0;
     }
     #asciiLanding .art-stage{
       flex:none;
@@ -441,25 +358,18 @@ html.intro-visible .scroll-progress{display:none;}
       min-height:230px;
       max-height:38svh;
     }
-    #asciiLanding .duke-bg{
-      -webkit-mask-image:radial-gradient(ellipse 50% 88% at 50% 50%, #000 0 42%, transparent 90%);
-      mask-image:radial-gradient(ellipse 50% 88% at 50% 50%, #000 0 42%, transparent 90%);
-    }
-    #asciiLanding .ascii-live{max-height:38svh;}
-    #asciiLanding .ascii{font-size:clamp(2.5px,.95vw,4px);-webkit-mask-image:none;mask-image:none;}
     #asciiLanding h1{font-size:clamp(44px,13vw,78px);}
     #asciiLanding .ode, #asciiLanding .sub{font-size:12px;}
     #asciiLanding .sub{margin-bottom:22px;}
     #asciiLanding .links{margin-bottom:24px;}
     #asciiLanding .hint{display:none;}
     #asciiLanding .artifact{display:none;}
-    #asciiLanding .status{font-size:9px;}
+    #asciiLanding .status{font-size:12px;}
     #asciiLanding .status-right .sep, #asciiLanding .status-right .utf{display:none;}
-    #asciiLanding .bg-ascii{font-size:8px;opacity:.6;}
   }
   @media (max-width:520px){
     #asciiLanding .status--top .cmd{display:none;}
-    #asciiLanding .eyebrow{font-size:9.5px;margin-bottom:16px;}
+    #asciiLanding .eyebrow{font-size:12px;margin-bottom:16px;}
     #asciiLanding h1{margin-bottom:20px;}
     #asciiLanding .ode{line-height:1.8;}
   }
@@ -469,17 +379,14 @@ html.intro-visible .scroll-progress{display:none;}
     #asciiLanding .sub{display:none;}
     #asciiLanding .hero{padding:14px 0;}
     #asciiLanding h1{font-size:clamp(46px,5.8vw,82px);}
-    #asciiLanding .ascii{font-size:clamp(4px,min(.55vw,.9vh),7px);}
   }
   @media (prefers-reduced-motion:reduce){
-    #asciiLanding .bg-ascii,
     #asciiLanding .terminal.play .eyebrow,
     #asciiLanding .terminal.play h1,
     #asciiLanding .terminal.play .ode,
     #asciiLanding .terminal.play .sub,
     #asciiLanding .terminal.play .links,
-    #asciiLanding .terminal.play .meta,
-    #asciiLanding .terminal.play .ascii{animation:none;}
+    #asciiLanding .terminal.play .meta{animation:none;}
     #asciiLanding .cursor, #asciiLanding .block-cursor, #asciiLanding .live-dot{animation:none;}
   }
 

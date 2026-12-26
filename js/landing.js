@@ -1,566 +1,192 @@
 /* ============================================================
-   ASCII intro overlay — live Duke + full-screen scramble
-   Scoped to #asciiLanding; stops when the user enters.
+   ASCII fields — shapes drawn in Java code.
+   A field of dim code; the cells under a shape's dark ink light up
+   (white drops out), so it reads on a dark page.
+   Used by the intro Duke, the whoami avatar and the section titles.
    ============================================================ */
-
 (function () {
-  const landing = document.getElementById('asciiLanding');
-  if (!landing) return;
-  const bg = landing.querySelector('#bgAscii');
-  const artEl = landing.querySelector('#waveArt');
-  const pre = landing.querySelector('#asciiStatic');
-  const canvas = landing.querySelector('#asciiLive');
-  const dukeBg = landing.querySelector('#dukeBg');
-  const root = landing.querySelector('.terminal');
-  const hint = landing.querySelector('#hint');
-  const modeLabel = landing.querySelector('#modeLabel');
-  const modeDot = landing.querySelector('#modeDot');
-  const artLabel = landing.querySelector('#artLabel');
-  const scrambleCanvas = landing.querySelector('#scramble');
-  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const debugEl = landing.querySelector('#debug');
-  const debugOn = new URLSearchParams(location.search).get('debug') === '1';
-  const dbg = function (s) { if (debugOn && debugEl) debugEl.textContent = s; };
-  if (debugOn && debugEl) debugEl.style.display = 'block';
-  window.addEventListener('error', function (e) { dbg('ERR ' + e.message); });
+  const CODE = 'public class HelloWorld { public static void main(String[] args) { System.out.println("Hello, World!"); } } ' +
+    'enum Type { WORD, NUMBER, SYMBOL, EOF } record Token(Type type, String text, int line) {} ' +
+    'List<Token> scan(String src) { var out = new ArrayList<Token>(); int i = 0; while (i < src.length()) { char c = src.charAt(i); ' +
+    'if (Character.isWhitespace(c)) { i++; continue; } int start = i; while (i < src.length() && Character.isLetter(src.charAt(i))) i++; ' +
+    'if (i == start) i++; out.add(new Token(Type.WORD, src.substring(start, i), 1)); } return out; } ';
+  const GLYPHS = '01<>{}[]=+*#%$/\\|';
+  const FROM = [237, 230, 214];
+  const TO = [242, 255, 0];
+  const NOSE = [255, 58, 72];
+  const BUILD = 2.1; // seconds until every cell has settled
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  /* static ascii fallback */
-  if (artEl && pre) {
-    const raw = artEl.textContent.replace(/\r\n/g, '\n');
-    const lines = raw.split('\n');
-    while (lines.length && /^\s*$/.test(lines[0])) lines.shift();
-    pre.textContent = lines.join('\n').replace(/\s+$/, '');
-  }
+  /* shape: { image } or { text }, cut: dense code trimmed to the exact ink, for line art too fine for whole characters; box: element the shape is fitted into; size: font px for a given width */
+  function asciiField(canvas, shape, box, size) {
+    const ctx = canvas.getContext('2d');
+    const backdrop = document.createElement('canvas');
+    const art = document.createElement('canvas');
+    let place;
+    let W, H, dpr, fs, cw, lh, cols, rows;
+    let cells = [];
+    let shownRow = -1;
+    let start = null;
+    let last = 0;
+    let raf = 0;
 
-  /* full-screen ascii field */
-  const chars = ' .:-=+*#%@';
-  let bgTimer = 0;
-  function buildBg() {
-    if (!bg) return;
-    const fs = parseFloat(getComputedStyle(bg).fontSize) || 10;
-    const cw = fs * 0.6;
-    const ch = fs;
-    const cols = Math.max(40, Math.ceil(window.innerWidth / cw));
-    const rows = Math.max(20, Math.ceil(window.innerHeight / ch));
-    let out = '';
-    for (let y = 0; y < rows; y++) {
-      for (let x = 0; x < cols; x++) {
-        const nx = x / cols;
-        const ny = y / rows;
-        const dx = nx - .66;
-        const dy = ny - .44;
-        const r = Math.sqrt(dx * dx * 1.15 + dy * dy);
-        const wave = .5 + .5 * Math.sin(nx * 13 + ny * 6.5 + r * 21);
-        const v = Math.max(0, 1 - r * 1.75) * .62 + wave * .22;
-        const i = Math.min(chars.length - 1, Math.max(0, Math.floor(v * (chars.length - 1))));
-        out += chars[i];
-      }
-      out += '\n';
-    }
-    bg.textContent = out;
-  }
-  buildBg();
-  window.addEventListener('resize', function () {
-    clearTimeout(bgTimer);
-    bgTimer = setTimeout(buildBg, 180);
-  });
+    const font = function (weight) { return weight + ' ' + fs + 'px "JetBrains Mono", monospace'; };
+    const charAt = function (x, y, row) { return CODE[((y + row) * cols + x) % CODE.length]; };
 
-  /* source image, shared by the scramble and the solid cutout */
-  let sourceCache = null;
-  let sourcePromise = null;
+    function layout() {
+      W = canvas.clientWidth;
+      H = canvas.clientHeight;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = backdrop.width = art.width = Math.round(W * dpr);
+      canvas.height = backdrop.height = art.height = Math.round(H * dpr);
+      fs = size(W);
+      lh = Math.round(fs * 1.2);
+      ctx.font = font(400);
+      cw = ctx.measureText('M').width;
+      cols = Math.ceil(W / cw);
+      rows = Math.ceil(H / lh);
+      shownRow = -1;
 
-  function cutoutFromImage(im) {
-    const c = document.createElement('canvas');
-    c.width = im.width;
-    c.height = im.height;
-    const ctx = c.getContext('2d');
-    ctx.drawImage(im, 0, 0);
-    let frame;
-    try {
-      frame = ctx.getImageData(0, 0, c.width, c.height);
-    } catch (err) {
-      return im;
-    }
-    const w = c.width;
-    const h = c.height;
-    const data = frame.data;
-    const visited = new Uint8Array(w * h);
-    const stack = [];
-    const isWhite = function (p) {
-      const i = p * 4;
-      return data[i] > 225 && data[i + 1] > 225 && data[i + 2] > 225;
-    };
-    const push = function (x, y) {
-      const p = y * w + x;
-      if (!visited[p] && isWhite(p)) {
-        visited[p] = 1;
-        stack.push(p);
+      /* One pixel per character cell, with Duke fitted inside the stage box. */
+      const area = box.getBoundingClientRect();
+      const origin = canvas.getBoundingClientRect();
+      const ratio = shape.image ? shape.image.width / shape.image.height : shape.text.length * .6 / .8;
+      const h = Math.min(area.height, area.width / ratio);
+      const w = h * ratio;
+      const left = area.left - origin.left + (shape.image ? (area.width - w) / 2 : 0);
+      const top = area.top - origin.top + (area.height - h) / (shape.cut ? 1 : 2); // line art stands on the bottom edge
+      place = [left, top, w, h];
+      const sample = document.createElement('canvas');
+      sample.width = cols;
+      sample.height = rows;
+      const sctx = sample.getContext('2d');
+      sctx.imageSmoothingQuality = 'high';
+      if (shape.image) {
+        sctx.drawImage(shape.image, left / cw, top / lh, w / cw, h / lh);
+      } else {
+        sctx.scale(1 / cw, 1 / lh);
+        sctx.font = '800 ' + h / .8 + 'px "JetBrains Mono", monospace';
+        sctx.fillText(shape.text, left, top + h * .94);
       }
-    };
-    for (let x = 0; x < w; x++) { push(x, 0); push(x, h - 1); }
-    for (let y = 0; y < h; y++) { push(0, y); push(w - 1, y); }
-    while (stack.length) {
-      const p = stack.pop();
-      const x = p % w;
-      const y = (p - x) / w;
-      data[p * 4 + 3] = 0;
-      if (x > 0) push(x - 1, y);
-      if (x < w - 1) push(x + 1, y);
-      if (y > 0) push(x, y - 1);
-      if (y < h - 1) push(x, y + 1);
-    }
-    /* Eat the pale anti-aliased fringe left by the white matte. */
-    for (let pass = 0; pass < 2; pass++) {
-      const kill = [];
-      for (let y = 0; y < h; y++) {
-        for (let x = 0; x < w; x++) {
-          const p = y * w + x;
-          const i = p * 4;
-          if (data[i + 3] === 0) continue;
-          const lum = (data[i] + data[i + 1] + data[i + 2]) / 3;
-          if (lum < 218) continue;
-          if ((x > 0 && data[(p - 1) * 4 + 3] === 0) ||
-              (x < w - 1 && data[(p + 1) * 4 + 3] === 0) ||
-              (y > 0 && data[(p - w) * 4 + 3] === 0) ||
-              (y < h - 1 && data[(p + w) * 4 + 3] === 0)) {
-            kill.push(i);
-          }
-        }
-      }
-      for (let k = 0; k < kill.length; k++) data[kill[k] + 3] = 0;
-    }
-    /* Blacken the outer anti-aliased fringe so no pale sticker outline is left. */
-    for (let pass = 0; pass < 2; pass++) {
-      const fixes = [];
-      for (let y = 0; y < h; y++) {
-        for (let x = 0; x < w; x++) {
-          const p = y * w + x;
-          const i = p * 4;
-          if (data[i + 3] === 0) continue;
-          const lum = (data[i] + data[i + 1] + data[i + 2]) / 3;
-          if (lum < 26) continue;
-          if ((x > 0 && data[(p - 1) * 4 + 3] === 0) ||
-              (x < w - 1 && data[(p + 1) * 4 + 3] === 0) ||
-              (y > 0 && data[(p - w) * 4 + 3] === 0) ||
-              (y < h - 1 && data[(p + w) * 4 + 3] === 0)) {
-            fixes.push(i);
-          }
-        }
-      }
-      for (let k = 0; k < fixes.length; k++) {
-        data[fixes[k]] = 7;
-        data[fixes[k] + 1] = 9;
-        data[fixes[k] + 2] = 10;
+      const px = sctx.getImageData(0, 0, cols, rows).data;
+
+      cells = [];
+      for (let i = 0; i < cols * rows; i++) {
+        const r = px[i * 4], g = px[i * 4 + 1], b = px[i * 4 + 2], a = px[i * 4 + 3] / 255;
+        const nose = r - g > 60;
+        const ink = (1 - (r + g + b) / 765) * a;
+        if (!nose && ink < (shape.cut ? .01 : .3)) continue;
+        const x = i % cols;
+        const y = Math.floor(i / cols);
+        const k = Math.max(0, Math.min(1, ((x * cw - left) / w) * .35 + ((y * lh - top) / h) * .65));
+        const color = nose ? NOSE : FROM.map(function (v, n) { return Math.round(v + (TO[n] - v) * k); });
+        cells.push({ x: x, y: y, color: 'rgb(' + color + ')', at: .2 + Math.random() * 1.5 });
       }
     }
-    ctx.putImageData(frame, 0, 0);
-    return c;
-  }
 
-  function loadSourceImage() {
-    if (sourceCache) return Promise.resolve(sourceCache);
-    if (sourcePromise) return sourcePromise;
-    sourcePromise = new Promise(function (resolve) {
-      const im = new Image();
-      im.onload = function () {
-        sourceCache = cutoutFromImage(im);
-        resolve(sourceCache);
-      };
-      im.onerror = function () { resolve(null); };
-      im.src = 'src/img/wave-transparent.png';
-    });
-    return sourcePromise;
-  }
-
-  /* full-screen scramble -> duke */
-  let scrambleRun = 0;
-  let scrambleRAF = 0;
-
-  function smoothstep(a, b, x) {
-    x = Math.max(0, Math.min(1, (x - a) / (b - a)));
-    return x * x * (3 - 2 * x);
-  }
-
-  /* ---------- animated ascii halo behind the cutout ---------- */
-  const bgChars = ' .:-=+*#%@';
-  let bgRaf = 0;
-
-  function sizeDukeBg() {
-    if (!dukeBg) return null;
-    const stage = dukeBg.parentElement;
-    if (!stage) return null;
-    const rect = stage.getBoundingClientRect();
-    if (!rect.width || !rect.height) return null;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const bw = Math.round(rect.width * dpr);
-    const bh = Math.round(rect.height * dpr);
-    if (dukeBg.width !== bw || dukeBg.height !== bh) {
-      dukeBg.width = bw;
-      dukeBg.height = bh;
-    }
-    return { w: rect.width, h: rect.height, dpr: dpr };
-  }
-
-  function drawDukeBg(now) {
-    if (!dukeBg) return;
-    const size = sizeDukeBg();
-    if (!size) {
-      if (!prefersReduced) bgRaf = requestAnimationFrame(drawDukeBg);
-      return;
-    }
-    const ctx = dukeBg.getContext('2d');
-    ctx.setTransform(size.dpr, 0, 0, size.dpr, 0, 0);
-    ctx.clearRect(0, 0, size.w, size.h);
-    const cellW = 10;
-    const cellH = 16;
-    const cols = Math.ceil(size.w / cellW);
-    const rows = Math.ceil(size.h / cellH);
-    const t = now * .001;
-    const cx = size.w * (size.w <= 700 ? .5 : .56);
-    const cy = size.h / 2;
-    const rx = size.w * (size.w <= 700 ? .5 : .28);
-    const ry = size.h * .92;
-    ctx.font = '600 13px "JetBrains Mono", monospace';
-    ctx.textBaseline = 'top';
-    for (let y = 0; y < rows; y++) {
-      const py = y * cellH + 8;
-      for (let x = 0; x < cols; x++) {
-        const px = x * cellW + 5;
-        const nx = (px - cx) / rx;
-        const ny = (py - cy) / ry;
-        const d = Math.sqrt(nx * nx + ny * ny);
-        if (d > 1.12) continue;
-        const u = (px - cx) / size.w;
-        const v = (py - cy) / size.h;
-        const wave =
-          Math.sin(u * 24 + Math.sin(v * 17 + t * .6) * 1.8 + t * 1.1) +
-          .62 * Math.sin(v * 30 - t * .9 + u * 9) +
-          .34 * Math.sin((u + v) * 44 + t * .4);
-        let val = .5 + wave * .21;
-        val += (Math.sin(px * 12.9898 + py * 78.233 + t * 2.1) * .5 + .5) * .08;
-        val = Math.max(0, Math.min(1, val));
-        const ch = bgChars[Math.floor(val * (bgChars.length - 1))];
-        if (ch === ' ') continue;
-        const fade = Math.max(0, Math.min(1, (1.12 - d) / .38));
-        const alpha = (.1 + val * .5) * fade;
-        if (alpha < .02) continue;
-        ctx.fillStyle = val > .78
-          ? 'rgba(242,255,0,' + alpha.toFixed(3) + ')'
-          : 'rgba(0,240,255,' + alpha.toFixed(3) + ')';
-        ctx.fillText(ch, x * cellW, y * cellH);
+    function drawBackdrop(row) {
+      const g = backdrop.getContext('2d');
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      g.clearRect(0, 0, W, H);
+      g.font = font(400);
+      g.fillStyle = '#1b2724';
+      for (let y = 0; y < rows; y++) {
+        let line = '';
+        for (let x = 0; x < cols; x++) line += charAt(x, y, row);
+        g.fillText(line, 0, (y + 1) * lh);
       }
-    }
-    if (!prefersReduced) bgRaf = requestAnimationFrame(drawDukeBg);
-  }
-
-  function startDukeBg() {
-    if (!dukeBg) return;
-    cancelAnimationFrame(bgRaf);
-    bgRaf = requestAnimationFrame(drawDukeBg);
-  }
-
-  function stopDukeBg() {
-    cancelAnimationFrame(bgRaf);
-    bgRaf = 0;
-  }
-
-  function revealInstant() {
-    scrambleRun++;
-    cancelAnimationFrame(scrambleRAF);
-    if (scrambleCanvas) {
-      scrambleCanvas.style.opacity = '0';
-      scrambleCanvas.classList.remove('is-active');
-    }
-    if (canvas) canvas.style.opacity = '1';
-    root.classList.remove('is-scrambling');
-  }
-
-  function revealAfterScramble(token) {
-    if (token !== scrambleRun) return;
-    if (scrambleCanvas) scrambleCanvas.style.opacity = '0';
-    if (canvas) canvas.style.opacity = '1';
-    root.classList.remove('is-scrambling');
-    setTimeout(function () {
-      if (token === scrambleRun && scrambleCanvas) scrambleCanvas.classList.remove('is-active');
-    }, 500);
-  }
-
-  async function runScramble() {
-    if (!scrambleCanvas || !canvas || canvas.hidden || !canvas.width) {
-      revealInstant();
-      return;
-    }
-    if (prefersReduced) {
-      revealInstant();
-      return;
+      shownRow = row;
     }
 
-    const token = ++scrambleRun;
-    cancelAnimationFrame(scrambleRAF);
-    root.classList.add('is-scrambling');
-    canvas.style.opacity = '0';
+    function drawArt(row, t) {
+      const g = art.getContext('2d');
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      g.clearRect(0, 0, W, H);
+      g.fillStyle = 'rgb(' + FROM + ')';
+      g.globalAlpha = .45;
+      g.fillRect(0, 0, W, H);
+      g.globalAlpha = 1;
+      g.font = font(800);
+      for (let y = 0; y < rows; y++) {
+        let line = '';
+        for (let x = 0; x < cols; x++) line += charAt(x, y, row);
+        g.fillText(line, 0, (y + 1) * lh);
+      }
+      g.globalCompositeOperation = 'destination-in';
+      g.drawImage(shape.image, place[0], place[1], place[2], place[3]);
+      g.globalCompositeOperation = 'source-over';
+      cells.forEach(function (c) { if (t < c.at) g.clearRect(c.x * cw, c.y * lh, cw + .5, lh + .5); });
+    }
 
-    let sourceImg = await loadSourceImage();
-    if (token !== scrambleRun) return;
-
-    requestAnimationFrame(function () {
-      if (token !== scrambleRun) return;
-      const rect = canvas.getBoundingClientRect();
-      if (!rect.width || !rect.height) {
-        revealInstant();
+    function draw(t) {
+      const row = reduced ? 0 : Math.floor(t);
+      if (row === shownRow && t > BUILD) return;
+      if (row !== shownRow) drawBackdrop(row);
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(backdrop, 0, 0);
+      if (shape.cut) {
+        drawArt(row, t);
+        ctx.drawImage(art, 0, 0);
         return;
       }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.font = font(800);
+      cells.forEach(function (c) {
+        if (t < c.at) return;
+        const settling = t < c.at + .35;
+        const code = charAt(c.x, c.y, row);
+        const ch = settling || code === ' ' ? GLYPHS[(settling ? Math.random() * GLYPHS.length : c.x + c.y) % GLYPHS.length | 0] : code;
+        ctx.fillStyle = c.color;
+        ctx.globalAlpha = .16;
+        ctx.fillRect(c.x * cw, c.y * lh + 2, cw + .5, lh + .5);
+        ctx.globalAlpha = settling ? .6 : 1;
+        ctx.fillText(ch, c.x * cw, (c.y + 1) * lh);
+      });
+      ctx.globalAlpha = 1;
+    }
 
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const W = window.innerWidth;
-      const H = window.innerHeight;
-      scrambleCanvas.width = Math.round(W * dpr);
-      scrambleCanvas.height = Math.round(H * dpr);
-      const sctx = scrambleCanvas.getContext('2d');
-      sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      sctx.clearRect(0, 0, W, H);
-      scrambleCanvas.classList.add('is-active');
-      scrambleCanvas.style.opacity = '1';
+    function tick(now) {
+      raf = requestAnimationFrame(tick);
+      if (now - last < 40) return;
+      last = now;
+      draw((now - start) / 1000);
+    }
 
-      const cellW = 10;
-      const cellH = 16;
-      const cols = Math.max(1, Math.ceil(W / cellW));
-      const rows = Math.max(1, Math.ceil(H / cellH));
-      const sampleW = Math.max(1, Math.round(rect.width / cellW));
-      const sampleH = Math.max(1, Math.round(sampleW * rect.height / rect.width));
-      let image = null;
-      try {
-        const sample = document.createElement('canvas');
-        sample.width = sampleW;
-        sample.height = sampleH;
-        const sampleCtx = sample.getContext('2d');
-        sampleCtx.drawImage(sourceImg || canvas, 0, 0, sampleW, sampleH);
-        image = sampleCtx.getImageData(0, 0, sampleW, sampleH);
-      } catch (err) {
-        image = null;
-      }
-      dbg('sample=' + sampleW + 'x' + sampleH + ' img=' + (image ? 'ok' : 'null') + ' rect=' + Math.round(rect.width) + 'x' + Math.round(rect.height) + ' src=' + (sourceImg ? 'photo' : 'canvas'));
+    const time = function () { return reduced ? BUILD : start === null ? 0 : (performance.now() - start) / 1000; };
+    new ResizeObserver(function () { layout(); draw(time()); }).observe(canvas);
+    if (reduced) return;
+    new IntersectionObserver(function (entries) {
+      cancelAnimationFrame(raf);
+      if (!entries[entries.length - 1].isIntersecting) return;
+      if (start === null) start = performance.now();
+      raf = requestAnimationFrame(tick);
+    }).observe(canvas);
+  }
 
-      const ramp = ' .:-=+*#%@';
-      const noise = '.:-=+*#%@<>/\\[]{}()01';
-      const targets = new Array(cols * rows);
-      const centerX = rect.left + rect.width / 2;
-      const centerY = rect.top + rect.height / 2;
-      const maxDist = Math.max(1, Math.hypot(rect.width / 2, rect.height / 2));
-      let count = 0;
+  const fontReady = document.fonts.load('800 11px "JetBrains Mono"').catch(function () {});
 
-      for (let y = 0; y < rows; y++) {
-        for (let x = 0; x < cols; x++) {
-          const px = x * cellW + cellW / 2;
-          const py = y * cellH + cellH / 2;
-          if (image && px >= rect.left && px <= rect.left + rect.width && py >= rect.top && py <= rect.top + rect.height) {
-            const u = (px - rect.left) / rect.width;
-            const v = (py - rect.top) / rect.height;
-            const sx = Math.min(sampleW - 1, Math.max(0, Math.floor(u * sampleW)));
-            const sy = Math.min(sampleH - 1, Math.max(0, Math.floor(v * sampleH)));
-            const i = (sy * sampleW + sx) * 4;
-            const a = image.data[i + 3];
-            if (a > 8) {
-              const r = image.data[i];
-              const g = image.data[i + 1];
-              const b = image.data[i + 2];
-              const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-              /* Dark pixels get the dense marks: the figure reads as a cutout. */
-              let ci = Math.floor((1 - lum) * (ramp.length - 1));
-              ci = Math.max(0, Math.min(ramp.length - 1, ci));
-              const d = Math.hypot(px - centerX, py - centerY) / maxDist;
-              targets[y * cols + x] = {
-                ch: ramp[ci],
-                color: 'rgb(' + r + ',' + g + ',' + b + ')',
-                delay: (.3 + d * 1.15 + Math.random() * .3) / 2.4
-              };
-              count++;
-            }
-          }
-        }
-      }
-      dbg('targets=' + count + ' cols=' + cols + ' rows=' + rows);
+  function imageField(canvas, src, box, size, cut) {
+    const image = new Image();
+    image.src = src;
+    Promise.all([image.decode(), fontReady])
+      .then(function () { asciiField(canvas, { image: image, cut: cut }, box, size); })
+      .catch(function (err) { console.warn('[ascii] image unavailable', src, err); });
+  }
 
-      const start = performance.now();
-      const duration = 1.8;
-      const fastParam = parseFloat(params.get('fast'));
-      const speed = Number.isFinite(fastParam) && fastParam > 0 ? fastParam : 1;
-      const total = duration / speed;
-      let last = 0;
-      const rand = function () {
-        return noise[(Math.random() * noise.length) | 0];
-      };
-
-      function frame(now) {
-        if (token !== scrambleRun) return;
-        const t = Math.min(1, (now - start) / (total * 1000));
-        if (now - last < 33) {
-          scrambleRAF = requestAnimationFrame(frame);
-          return;
-        }
-        last = now;
-        sctx.clearRect(0, 0, W, H);
-
-        sctx.font = '600 14px "JetBrains Mono", monospace';
-        sctx.textBaseline = 'top';
-
-        const outsideAlpha = 1 - smoothstep(.25, .875, t);
-        dbg('t=' + t.toFixed(2) + ' targets=' + count + ' out=' + outsideAlpha.toFixed(2));
-        if (outsideAlpha > 0) {
-          sctx.fillStyle = 'rgba(95,179,179,' + (.20 * outsideAlpha) + ')';
-          for (let y = 0; y < rows; y++) {
-            for (let x = 0; x < cols; x++) {
-              if (targets[y * cols + x]) continue;
-              if (Math.random() > .38) continue;
-              sctx.fillText(rand(), x * cellW, y * cellH);
-            }
-          }
-          sctx.fillStyle = 'rgba(232,163,61,' + (.14 * outsideAlpha) + ')';
-          for (let y = 0; y < rows; y++) {
-            for (let x = 0; x < cols; x++) {
-              if (targets[y * cols + x]) continue;
-              if (Math.random() > .22) continue;
-              sctx.fillText(rand(), x * cellW, y * cellH);
-            }
-          }
-        }
-
-        for (let y = 0; y < rows; y++) {
-          for (let x = 0; x < cols; x++) {
-            const target = targets[y * cols + x];
-            if (!target) continue;
-            if (t < target.delay) {
-              sctx.fillStyle = 'rgba(138,148,144,' + (.38 * (1 - t)) + ')';
-              sctx.fillText(rand(), x * cellW, y * cellH);
-            } else {
-              sctx.fillStyle = target.color;
-              sctx.fillText(target.ch, x * cellW, y * cellH);
-            }
-          }
-        }
-
-        if (t < 1) {
-          scrambleRAF = requestAnimationFrame(frame);
-        } else {
-          revealAfterScramble(token);
-        }
-      }
-
-      scrambleRAF = requestAnimationFrame(frame);
+  imageField(document.getElementById('dukeField'), 'src/img/wave-transparent.png',
+    document.getElementById('dukeStage'), function (W) { return W > 900 ? 9 : 6; });
+  const avatar = document.getElementById('dukeAvatar');
+  imageField(avatar, 'src/img/duke-avatar.webp', avatar, function () { return 6; });
+  const vagabond = document.getElementById('vagabondArt');
+  imageField(vagabond, 'src/img/vagabond-ink.webp', vagabond, function (W) { return W > 400 ? 8 : 6; }, true);
+  const dragon = document.getElementById('dragonArt');
+  imageField(dragon, 'src/img/dragon-ink.webp', dragon, function (W) { return W > 700 ? 8 : 6; }, true);
+  fontReady.then(function () {
+    document.querySelectorAll('.ascii-title').forEach(function (canvas) {
+      asciiField(canvas, { text: canvas.dataset.text }, canvas, function (W) { return W > 700 ? 8 : 4; });
     });
-  }
-
-  requestAnimationFrame(function () {
-    root.classList.add('play');
-  });
-  if (dukeBg) {
-    if ('IntersectionObserver' in window) {
-      const bgIO = new IntersectionObserver(function (entries) {
-        if (entries[0].isIntersecting) startDukeBg();
-        else stopDukeBg();
-      }, { threshold: .01 });
-      bgIO.observe(dukeBg);
-    } else {
-      startDukeBg();
-    }
-  }
-  if ('IntersectionObserver' in window) {
-    const introIO = new IntersectionObserver(function (entries) {
-      if (entries[0].isIntersecting) return;
-      /* Scrolled away mid-scramble: stop the fixed overlay, show the result. */
-      scrambleRun++;
-      cancelAnimationFrame(scrambleRAF);
-      revealInstant();
-    }, { threshold: 0 });
-    introIO.observe(landing);
-  }
-
-  /* live / static */
-  const params = new URLSearchParams(location.search);
-
-  let dukeRO = null;
-  let dukeResizeRaf = 0;
-
-  function fitDuke() {
-    if (!sourceCache || !canvas || canvas.hidden) return;
-    const stage = canvas.parentElement;
-    if (!stage) return;
-    const rect = stage.getBoundingClientRect();
-    if (!rect.width || !rect.height) return;
-    const dpr = 2;
-    const scale = Math.min(rect.width / sourceCache.width, rect.height / sourceCache.height);
-    const w = Math.max(1, Math.floor(sourceCache.width * scale));
-    const h = Math.max(1, Math.floor(sourceCache.height * scale));
-    canvas.style.width = w + 'px';
-    canvas.style.height = h + 'px';
-    const bw = Math.round(w * dpr);
-    const bh = Math.round(h * dpr);
-    if (canvas.width !== bw || canvas.height !== bh) {
-      canvas.width = bw;
-      canvas.height = bh;
-    }
-    const ctx = canvas.getContext('2d');
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, w, h);
-    ctx.imageSmoothingEnabled = true;
-    ctx.drawImage(sourceCache, 0, 0, w, h);
-  }
-
-  function scheduleDukeFit() {
-    cancelAnimationFrame(dukeResizeRaf);
-    dukeResizeRaf = requestAnimationFrame(fitDuke);
-  }
-
-  function cleanupDuke() {
-    stopDukeBg();
-    if (dukeRO) {
-      dukeRO.disconnect();
-      dukeRO = null;
-    }
-    window.removeEventListener('resize', scheduleDukeFit);
-    cancelAnimationFrame(dukeResizeRaf);
-  }
-
-  function showFallback(message) {
-    cleanupDuke();
-    canvas.hidden = true;
-    pre.hidden = false;
-    revealInstant();
-    modeLabel.textContent = 'offline';
-    modeDot.classList.add('is-static');
-    if (artLabel) artLabel.textContent = 'duke.txt · fallback';
-    hint.textContent = message;
-    hint.classList.add('is-error');
-  }
-
-  function startDuke() {
-    pre.hidden = true;
-    canvas.hidden = false;
-    canvas.style.opacity = '0';
-    fitDuke();
-    const stage = canvas.parentElement;
-    if (stage && window.ResizeObserver) {
-      dukeRO = new ResizeObserver(scheduleDukeFit);
-      dukeRO.observe(stage);
-    } else {
-      window.addEventListener('resize', scheduleDukeFit);
-    }
-    hint.classList.remove('is-error');
-    hint.textContent = 'scroll ↓';
-    runScramble();
-  }
-
-  loadSourceImage().then(function (img) {
-    if (!img) {
-      showFallback('image unavailable — fallback');
-      return;
-    }
-    startDuke();
   });
 
-  window.addEventListener('pagehide', function () {
-    scrambleRun++;
-    cancelAnimationFrame(scrambleRAF);
-    cleanupDuke();
-  });
+  document.querySelector('#asciiLanding .terminal').classList.add('play');
 })();

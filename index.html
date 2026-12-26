@@ -12,7 +12,7 @@
 <link rel="icon" href="src/favicon.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,500;9..144,600;9..144,700&family=JetBrains+Mono:wght@400;500;600&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,500;9..144,600;9..144,700&family=JetBrains+Mono:wght@400;500;600;800&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;600&display=swap&text=%E5%BA%8F%E8%87%AA%E5%B7%B1%E4%BD%9C%E5%93%81%E8%A3%85%E5%82%99%E7%B5%82%E6%97%85%E7%8B%AC%E8%A1%8C%E9%81%93" rel="stylesheet">
 <link rel="stylesheet" href="css/styles.css">
 <link rel="stylesheet" href="css/landing.css">
@@ -29,19 +29,17 @@
 <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
 
 <section id="asciiLanding" class="ascii-landing" aria-label="ASCII intro">
-  <pre class="bg-ascii" id="bgAscii" aria-hidden="true"></pre>
-  <canvas class="scramble" id="scramble" aria-hidden="true"></canvas>
-  <pre id="debug" style="display:none;position:fixed;left:12px;bottom:52px;z-index:100000;max-width:90vw;padding:8px 10px;background:rgba(0,0,0,.8);border:1px solid #202523;color:#4CFF7A;font:11px/1.5 monospace;white-space:pre-wrap;"></pre>
+  <canvas class="duke-field" id="dukeField" aria-hidden="true"></canvas>
 
-  <section class="terminal is-scrambling" aria-label="ASCII intro">
+  <section class="terminal" aria-label="ASCII intro">
     <header class="status status--top">
       <div class="status-left">
         <span class="user">visitor@josue</span><span class="colon">:~$</span>
         <span class="cmd">./hello --first</span><span class="cursor" aria-hidden="true"></span>
       </div>
       <div class="status-right">
-        <span class="live-dot" id="modeDot" aria-hidden="true"></span>
-        <span class="mode" id="modeLabel">live</span>
+        <span class="live-dot" aria-hidden="true"></span>
+        <span class="mode">live</span>
         <span class="sep">/</span><span class="utf">utf-8</span>
       </div>
     </header>
@@ -69,117 +67,25 @@
       </div>
 
       <div class="art">
-        <div class="art-stage">
-          <canvas id="dukeBg" class="duke-bg" aria-hidden="true"></canvas>
-          <pre id="asciiStatic" class="ascii" aria-hidden="true"></pre>
-          <canvas id="asciiLive" class="ascii-live" aria-hidden="true" hidden></canvas>
-        </div>
+        <div class="art-stage" id="dukeStage"></div>
       </div>
     </section>
 
     <footer class="status status--bottom">
       <div class="controls">
-        <span class="artifact" id="artLabel">duke.cutout · field.live</span>
+        <span class="artifact">duke.java · ascii.live</span>
       </div>
       <div class="status-right">
-        <span class="hint" id="hint">scroll ↓</span>
+        <span class="hint">scroll ↓</span>
       </div>
     </footer>
   </section>
-
-  <script type="text/plain" id="waveArt">                                             *#@@#*             
-                                             @@@@@@=        **: 
-                                             @@@@@@#     -@@@@@#
-                                     *#@#    @@@@@@@.   -@@@@@@#
-                                    @@@#@@   @@@@@@@=   @@@@@@@*
-                                   .@@@@@@#  @@@@@@@#  =#@@@@@@ 
-                                    @@@@@@@= *@@@@@@@: @@@@@@@. 
-                                    %@@@@@@@* @@@@@@@@:@@@@@@#  
-              @#.                    @@@@@@@@*%@@@@@@@@@@@@@@%  
-              %@@#:                  *@@@@@@@@@@@@@@@@@@@@@@@%  
-              :@@@@@-                 #@@@@@@@@@@@@@@@@@@@@@@@  
-              -@@@@@@#                 @@@@@@@@@@@@@@@@@@@@@@@  
-               @@@@@@@@%                @@@@@@@@@@@@@@@@@@@@@@* 
-               @@@@@@@@@@=               #@@@@@@@@@@@@@@@@@@@@@ 
-               @@@@@@@@@@#@.              :@@@@@@@@@@@@@@@@@@@@ 
-               @@@@@@@@@@@@@=          .*#%@@@@@@@@@@@@@@@@@@@@ 
-               @@@@@@@@@@@@@@@.      =@@@@@@@@@@@@@@@@@@@@@@@@% 
-               @@@@@@@@@@@@@@@@=    %@@@@@@@@@@@@@@@@@@@@@@@@@  
-               @@@@@@@@@@@@@@@@@@   #@@@@@@@@@@@@@@@@@@@@@@@#   
-               @@@@@@@@@@@@@@@@@@@:  @@@@#==%@@@@@@@@@@@@@#     
-              .@@@@@@@@@@@@@@@@@@@@%           %@@@@@@@@@=      
-              .@@@@@@@@@@@@@@@@@@@@@@            -*%@@@@@       
-              -@@@@@@@@@@@@@@@@@@@@@@@.              @@@#       
-              :@@@@@@@@@@@@@@@@@@@@@@@@*             .@#%       
-              =@@@@@@@@@@@@@@@@@@@@@@@@@%             @@#       
-              =@@@@@@@@@@@@@@@@@@@@@@@@@@#            @@%       
-              %@@@@@@@@@@#%%===%##@@@@@@@##           %@#       
-              %@@@@@@@#*******=*=*%#@@@@@@@@          #@%       
-              @@@@@@#:  ***=*=======%@@#==@@@         @@%       
-              @@@@@**  :****=**=*%===#@%  :@@@       #@@.       
-              @@@@=**=***=*=*======%=%@@   *@@@:  :%@@@=        
-             :@@@@****=*=***=*=*===%%#@@    =#@@@@@@@@%         
-             =#@@@*==*=**==*======%%=#@#     %@@@@@@@@          
-             %@@@@%*=*==*=*==*=%%#####@.      #@@@@@@*          
-             @@@@@@=*==*======####%##@*        @@@@@@           
-            .@@@@@@@%*=======##%#%@@@*          @@@@@           
-            #@@@* %@@@%==*=*%%###@@#            *@@@@           
-           .@@@@    ##@@@@@@@@@@@%               #@@@:          
-           @@@@#      -*%###%=:                   @@@%          
-          ##@@@*                                  -@@@.         
-         %@@@@@                                    %@@@         
-        #@@@@@#                                     @@@=        
-       @#@@@@@*                                     *@@#        
-      @@@@@@@@                                       #@@%.      
-     @@@% @@@#                                        @@@.      
-    @@@%. @@@*                                        ##@#      
-    @@@  :@@@                                          @@@      
-    @@*  #@@#                                          %@@#     
-    @@*  @@@*                                          -@@#     
-    #@@ .@@@                                            @@@*    
-    .@@:=#@@                                            *@@@    
-     #@@%@@%                                             @@@    
-     =#@@@@-                                             #@@*   
-     :@@@@@                                              :@@#   
-     :@@@@#                                              .@@@   
-     ##@@@*                                               @@@   
-    :#@@@@                                                #@@:  
-   :@@@@@@                                                %@@=  
-  %@@@@@@#                                                %@@%  
- @@@@@@@@*                                                %@@%  
-##@@@@@@@.                   *%###@#%=:                   %@@#  
-@@@@@@@@@                :%@@@@#@@@@@@@@#-                #@@%  
-.@@@@##@@              =@@@@@@#=:*:**%@@@@@*              %@@#  
-   -- @@#            %@@@@@*.          .%@@@#             @@@%  
-     :@@%          =@@@@%-                ##@@:           @@@%  
-     =#@%.       *@@@@=                    :@@@%          @@@*  
-     =@@%      :@@@@=                        @@@#        -@@@.  
-     =@@@    :#@@@%                           @@##       =#@@   
-     :@@@#=%@@@@=                              #@#@      @@@*   
-      @@@#@@@@*                                 #@@@:  .#@@@    
-       :=%%*                                     =@@@@@@@@#     
-                                                   %@##%=       
-</script>
 </section>
 <noscript>
   <style>
     #asciiLanding{display:none!important;}
   </style>
 </noscript>
-<script>
-(function () {
-  var landing = document.getElementById('asciiLanding');
-  if (!landing) return;
-  /* If the live intro cannot start, let the copy show instead of trapping it. */
-  setTimeout(function () {
-    var cv = landing.querySelector('#asciiLive');
-    if (!cv || cv.hidden || !cv.width) {
-      var term = landing.querySelector('.terminal');
-      if (term) term.classList.remove('is-scrambling');
-    }
-  }, 6000);
-})();
-</script>
 
 <nav id="top">
   <div class="wrap">
