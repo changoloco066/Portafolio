@@ -19,11 +19,6 @@ if (!animeLib || !hasIO) {
 /* ------------------------------------------------------------
    helpers
    ------------------------------------------------------------ */
-function lockScroll(lock) {
-  document.documentElement.style.overflow = lock ? 'hidden' : '';
-  document.body.style.overflow = lock ? 'hidden' : '';
-}
-
 function docTop(el) {
   let y = 0;
   while (el) {
@@ -57,119 +52,26 @@ if (localTime) {
 }
 
 /* ------------------------------------------------------------
-   boot terminal — short, skippable, remembered
+   hero entrance trigger
    ------------------------------------------------------------ */
-const bootOverlay = $('#bootOverlay');
-const bootBody = $('#bootBody');
-let bootDone = false;
 let heroPlayed = false;
 
-const bootScript = [
-  { type: 'cmd', prompt: 'visitor@josue:~$ ', text: 'ssh portfolio' },
-  { type: 'out', text: '[ok] ink loaded' },
-  { type: 'out', text: '[ok] automaton ready' },
-  { type: 'out', text: '[ok] welcome' }
-];
-
-function onAppReady() {
-  playHeroEntrance();
-}
-
-function hideBoot(instant = false) {
-  if (!bootOverlay || bootDone) return;
-  bootDone = true;
-  lockScroll(false);
-  try { sessionStorage.setItem('bootSeen', '1'); } catch (e) {}
-
-  if (instant || prefersReduced || !animeLib) {
-    bootOverlay.style.display = 'none';
-    onAppReady();
+function watchHero() {
+  if (!hasIO) {
+    playHeroEntrance();
     return;
   }
-
-  animate(bootOverlay, {
-    opacity: [1, 0],
-    duration: 400,
-    ease: 'inOutQuad',
-    onComplete: () => {
-      bootOverlay.style.display = 'none';
-      onAppReady();
-    }
-  });
-}
-
-function startBoot() {
-  if (!bootOverlay || !bootBody) {
-    onAppReady();
+  const hero = $('#hero');
+  if (!hero) {
+    playHeroEntrance();
     return;
   }
-
-  let seen = false;
-  try { seen = sessionStorage.getItem('bootSeen') === '1'; } catch (e) {}
-
-  if (seen || prefersReduced || !animeLib) {
-    bootOverlay.style.display = 'none';
-    bootDone = true;
-    onAppReady();
-    return;
-  }
-
-  lockScroll(true);
-  let skipped = false;
-  const skip = () => {
-    if (skipped) return;
-    skipped = true;
-    hideBoot();
-  };
-  bootOverlay.addEventListener('click', skip);
-  window.addEventListener('keydown', skip, { once: true });
-
-  (async () => {
-    for (const line of bootScript) {
-      if (skipped) break;
-      const row = document.createElement('div');
-      row.className = 'boot-line' + (line.type === 'out' ? ' boot-out' : '');
-      bootBody.appendChild(row);
-
-      if (line.type === 'cmd') {
-        const prompt = document.createElement('span');
-        prompt.className = 'boot-prompt';
-        prompt.textContent = line.prompt;
-        row.appendChild(prompt);
-
-        const cmd = document.createElement('span');
-        cmd.className = 'boot-cmd typing';
-        row.appendChild(cmd);
-
-        for (const ch of line.text) {
-          if (skipped) break;
-          cmd.textContent += ch;
-          await new Promise(r => setTimeout(r, 24 + Math.random() * 44));
-        }
-        cmd.classList.remove('typing');
-        await new Promise(r => setTimeout(r, 180));
-      } else {
-        row.textContent = line.text;
-        await new Promise(r => setTimeout(r, 130));
-      }
-      bootBody.scrollTop = bootBody.scrollHeight;
-    }
-
-    if (!skipped) {
-      const cursorRow = document.createElement('div');
-      cursorRow.className = 'boot-line';
-      const prompt = document.createElement('span');
-      prompt.className = 'boot-prompt';
-      prompt.textContent = 'visitor@josue:~/portfolio$ ';
-      cursorRow.appendChild(prompt);
-      const cursor = document.createElement('span');
-      cursor.className = 'boot-cursor';
-      cursorRow.appendChild(cursor);
-      bootBody.appendChild(cursorRow);
-      await new Promise(r => setTimeout(r, 260));
-      hideBoot();
-    }
-  })();
+  const io = new IntersectionObserver((entries) => {
+    if (!entries.some(entry => entry.isIntersecting)) return;
+    io.disconnect();
+    playHeroEntrance();
+  }, { threshold: .25 });
+  io.observe(hero);
 }
 
 /* ------------------------------------------------------------
@@ -195,8 +97,6 @@ function primeHero() {
   utils.set('.hero-copy .tagline', { opacity: 0, translateY: 12 });
   utils.set('.hero-links .btn', { opacity: 0, translateY: 12 });
   utils.set('.hero-meta', { opacity: 0 });
-  utils.set('.hero-art .ink', { opacity: 0, clipPath: 'inset(100% 0 0 0)' });
-  utils.set('.hero-art-halo', { opacity: 0 });
   utils.set('.hero-stamp', { opacity: 0, translateY: 10 });
   utils.set('.hero-scroll', { opacity: 0 });
 }
@@ -247,23 +147,6 @@ function playHeroEntrance() {
     ease: 'outQuad'
   });
 
-  animate('.hero-art .ink', {
-    opacity: [0, .92],
-    clipPath: ['inset(100% 0 0 0)', 'inset(0% 0 0 0)'],
-    scale: [1.06, 1],
-    duration: 1500,
-    delay: 120,
-    ease: 'outExpo'
-  });
-
-  animate('.hero-art-halo', {
-    opacity: [0, .55],
-    scale: [.82, 1.04],
-    duration: 1800,
-    delay: 320,
-    ease: 'outQuad'
-  });
-
   animate('.hero-stamp', {
     opacity: [0, 1],
     translateY: [10, 0],
@@ -293,15 +176,13 @@ function playHeroEntrance() {
 
 splitName();
 primeHero();
-startBoot();
+watchHero();
 
 /* ------------------------------------------------------------
    scroll reveals
    ------------------------------------------------------------ */
 const revealEls = $$('.reveal').filter(el => !el.classList.contains('card'));
 const cards = $$('.card');
-const skillsGrid = $('.skills-grid');
-const skillItems = $$('.skills-grid li');
 
 function revealElement(el) {
   if (!animeLib || prefersReduced) {
@@ -356,46 +237,13 @@ if (!prefersReduced && animeLib && hasIO) {
     if (projects) cardIO.observe(projects);
   }
 
-  if (skillsGrid && skillItems.length) {
-    utils.set(skillItems, { opacity: 0, translateX: -8 });
-    const skillIO = new IntersectionObserver((entries) => {
-      if (!entries.some(e => e.isIntersecting)) return;
-      skillIO.disconnect();
-      animate(skillItems, {
-        opacity: [0, 1],
-        translateX: [-8, 0],
-        duration: 520,
-        delay: stagger(45),
-        ease: 'outExpo',
-        onComplete: () => {
-          skillItems.forEach(li => {
-            li.style.opacity = '';
-            li.style.transform = '';
-          });
-        }
-      });
-    }, { threshold: .15 });
-    skillIO.observe(skillsGrid);
-  }
 } else {
   revealEls.forEach(showElement);
   cards.forEach(showElement);
 }
 
-/* section-head line draws in */
-if ('IntersectionObserver' in window) {
-  const headIO = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (!entry.isIntersecting) return;
-      entry.target.classList.add('in-view');
-      headIO.unobserve(entry.target);
-    });
-  }, { threshold: .2 });
-  $$('.section-head').forEach(el => headIO.observe(el));
-}
-
 /* ------------------------------------------------------------
-   artwork reveals (Sisyphus + dragon)
+   artwork reveal (Sisyphus)
    ------------------------------------------------------------ */
 function setupArtReveal(el, target, toOpacity) {
   if (!el) return;
@@ -420,8 +268,7 @@ function setupArtReveal(el, target, toOpacity) {
   io.observe(target);
 }
 
-setupArtReveal($('.ink--sisyphus'), $('.card--taeisheauton'), .65);
-setupArtReveal($('.ink--dragon'), $('#dragonDivider'), .5);
+setupArtReveal($('.ink--sisyphus'), $('.card--taeisheauton'), .2);
 
 /* ------------------------------------------------------------
    nav: mobile menu + active section
@@ -449,24 +296,13 @@ if (navToggle && navMenu) {
 }
 
 /* ------------------------------------------------------------
-   scroll UI: progress, rail, active chapter, parallax
+   scroll UI: progress, active chapter, parallax
    ------------------------------------------------------------ */
 const progressBar = $('#scrollProgress');
-const railTrack = $('#railTrack');
-const railBoulder = $('#railBoulder');
-const railTicks = $$('.rail-tick');
 const sections = $$('header[id], section[id], footer[id]');
 const parallaxEls = $$('[data-parallax]');
-let railTravel = 0;
 
 if (prefersReduced && progressBar) progressBar.style.display = 'none';
-
-function measureRail() {
-  if (!railTrack || !railBoulder) return;
-  const trackH = railTrack.getBoundingClientRect().height;
-  const boulderH = railBoulder.getBoundingClientRect().height || 11;
-  railTravel = Math.max(0, trackH - boulderH - 12);
-}
 
 function getScrollProgress() {
   const max = document.documentElement.scrollHeight - window.innerHeight;
@@ -490,20 +326,12 @@ function updateScrollUI() {
 
   if (progressBar) progressBar.style.transform = `scaleX(${p})`;
 
-  if (railBoulder && !prefersReduced) {
-    railBoulder.style.transform =
-      `translateY(${(p * railTravel).toFixed(1)}px) rotate(${(p * 540).toFixed(1)}deg)`;
-  }
-
   const mid = window.scrollY + window.innerHeight * .45;
   let activeId = sections.length ? sections[0].id : '';
   sections.forEach(sec => {
     if (docTop(sec) <= mid) activeId = sec.id;
   });
 
-  railTicks.forEach(tick => {
-    tick.classList.toggle('active', tick.dataset.target === '#' + activeId);
-  });
   $$('.navlinks a').forEach(a => {
     a.classList.toggle('active', a.getAttribute('href') === '#' + activeId);
   });
@@ -522,47 +350,19 @@ function onScroll() {
 
 window.addEventListener('scroll', onScroll, { passive: true });
 window.addEventListener('resize', () => {
-  measureRail();
   updateScrollUI();
   updateParallax();
 });
 
-measureRail();
 updateScrollUI();
 updateParallax();
 window.addEventListener('load', () => {
-  measureRail();
   updateScrollUI();
   updateParallax();
 });
 setTimeout(() => {
-  measureRail();
   updateScrollUI();
 }, 600);
-
-/* ------------------------------------------------------------
-   cursor light
-   ------------------------------------------------------------ */
-const cursorGlow = $('#cursorGlow');
-if (cursorGlow && finePointer && !prefersReduced) {
-  let tx = window.innerWidth / 2;
-  let ty = window.innerHeight / 2;
-  let x = tx;
-  let y = ty;
-
-  window.addEventListener('pointermove', (e) => {
-    tx = e.clientX;
-    ty = e.clientY;
-    cursorGlow.style.opacity = '1';
-  }, { passive: true });
-
-  (function loop() {
-    x += (tx - x) * .075;
-    y += (ty - y) * .075;
-    cursorGlow.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
-    requestAnimationFrame(loop);
-  })();
-}
 
 /* ------------------------------------------------------------
    project cards: spotlight + magnetic buttons + tiny toys
@@ -632,11 +432,4 @@ if (!prefersReduced && animeLib) {
   }
 }
 
-/* ------------------------------------------------------------
-   rail clicks — let the browser smooth-scroll, then sync
-   ------------------------------------------------------------ */
-railTicks.forEach(tick => {
-  tick.addEventListener('click', () => {
-    setTimeout(updateScrollUI, 500);
-  });
-});
+
